@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d14">
+<title>Simple Obfuscator 2</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0d14;--panel:#121827;--panel2:#0d1320;--line:#283247;--text:#edf1ff;--muted:#9aa8c2;--accent:#8b5cf6;--accent2:#6d28d9;--good:#6ee7b7;--warn:#fcd34d;--bad:#fca5a5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#29204b 0,#0b0d14 48%);color:var(--text);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:auto;padding:26px 18px 50px}.header{display:flex;align-items:center;gap:13px;margin-bottom:22px}.logo{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(140deg,#c4b5fd,#6d28d9);font-weight:900;font-size:24px;box-shadow:0 8px 30px #6d28d933}.header h1{margin:0;font-size:clamp(23px,4vw,32px);letter-spacing:-.8px}.header p{margin:3px 0 0;color:var(--muted);font-size:13px}.pill{margin-left:auto;padding:5px 10px;border:1px solid #47376b;background:#211a36;color:#c4b5fd;border-radius:999px;font-size:11px;letter-spacing:.5px}
+.toolbar,.settings,.pane,.stats{border:1px solid var(--line);background:var(--panel);border-radius:14px}.toolbar{display:flex;flex-wrap:wrap;gap:9px;padding:12px;margin-bottom:13px;align-items:center}.selectwrap{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}select{background:#20283a;color:var(--text);border:1px solid #39445c;border-radius:8px;padding:8px 10px}
+button{border:1px solid #3a455d;background:#20283a;color:var(--text);padding:10px 13px;border-radius:9px;font-weight:650;cursor:pointer}button:hover{filter:brightness(1.13)}button.primary{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:#9b7bf7}button:disabled{opacity:.4;cursor:not-allowed}.spacer{flex:1}
+.settings{padding:14px;margin-bottom:13px}.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.settings-head strong{font-size:14px}.settings-head span{color:var(--muted);font-size:12px}.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.check{display:flex;align-items:flex-start;gap:9px;padding:10px;background:var(--panel2);border:1px solid #273147;border-radius:10px;font-size:13px}.check input{accent-color:var(--accent);margin-top:3px;width:16px;height:16px;flex-shrink:0}.check b{display:block;font-size:13px}.check small{display:block;color:var(--muted);font-size:11px;line-height:1.35;margin-top:2px}
+.editors{display:grid;grid-template-columns:1fr 1fr;gap:13px}.pane{min-width:0;overflow:hidden}.panehead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:700}.panehead small{color:var(--muted);font-weight:400;font-size:12px}textarea{display:block;width:100%;min-height:370px;resize:vertical;border:0;outline:0;background:#0b101a;color:#dce5ff;padding:15px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4}textarea::placeholder{color:#66738b}.status{padding:10px 14px;border-top:1px solid #202a3d;color:var(--muted);font-size:12px;min-height:40px}.status.good{color:var(--good)}.status.error{color:var(--bad)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:13px;overflow:hidden}.stat{padding:12px 14px;border-right:1px solid var(--line)}.stat:last-child{border:0}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:18px;margin-top:2px}
+.notice{margin-top:14px;padding:13px 15px;border:1px solid #51452c;background:#211d14;color:#e9d7a4;border-radius:12px;font-size:12px}.footer{color:var(--muted);font-size:11px;margin-top:14px}
+@media(max-width:800px){.checks{grid-template-columns:repeat(2,minmax(0,1fr))}.editors{grid-template-columns:1fr}textarea{min-height:260px}.pill{display:none}}
+@media(max-width:430px){.checks{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<main>
+<header class="header"><div class="logo">S</div><div><h1>Simple Obfuscator <span style="color:#c4b5fd">2</span></h1><p>Luau source transformer · Runs locally in your browser</p></div><span class="pill">NO SERVER REQUIRED</span></header>
+<section class="toolbar">
+<label class="selectwrap">Preset
+<select id="preset"><option value="balanced">Balanced</option><option value="light">Light</option><option value="strong">More transformations</option><option value="custom">Custom</option></select></label>
+<span class="spacer"></span><button id="clear">Clear</button><button id="run" class="primary">Obfuscate code</button>
+</section>
+<section class="settings">
+<div class="settings-head"><strong>Transformation options</strong><span>Choose the changes to apply</span></div>
+<div class="checks">
+<label class="check"><input id="rename" type="checkbox" checked><span><b>Rename simple locals</b><small>Conservative identifier renaming; not full scope analysis</small></span></label>
+<label class="check"><input id="strings" type="checkbox"><span><b>Encode plain strings</b><small>Converts simple ASCII literals to string.char()</small></span></label>
+<label class="check"><input id="comments" type="checkbox"><span><b>Remove comments</b><small>Removes Lua comments while keeping line breaks</small></span></label>
+<label class="check"><input id="compact" type="checkbox"><span><b>Compact whitespace</b><small>Reduces repeated spaces between tokens</small></span></label>
+<label class="check"><input id="asciiArt" type="checkbox"><span><b>Add ASCII-art header</b><small>Adds a text-art banner as Luau comments; code still runs normally</small></span></label>
+</div></section>
+<section class="editors">
+<div class="pane"><div class="panehead"><span>Input Luau</span><small id="inputCount">0 characters</small></div><textarea id="source" spellcheck="false" placeholder="-- Paste a Luau script you own here&#10;local message = &quot;Hello Roblox!&quot;&#10;print(message)"></textarea><div class="status" id="inputStatus">Paste a script to begin.</div></div>
+<div class="pane"><div class="panehead"><span>Output</span><small id="outputCount">0 characters</small></div><textarea id="output" spellcheck="false" readonly placeholder="Your transformed code will appear here."></textarea><div class="status" id="outputStatus">Output will appear here.</div></div>
+</section>
+<section class="stats">
+<div class="stat"><span>Input size</span><strong id="inSize">—</strong></div><div class="stat"><span>Output size</span><strong id="outSize">—</strong></div><div class="stat"><span>Size change</span><strong id="delta">—</strong></div><div class="stat"><span>Names selected</span><strong id="names">—</strong></div>
+</section>
+<div class="actions"><button id="copy">Copy output</button><button id="download">Download .luau</button><button id="useOutput">Move output to input</button></div>
+<div class="notice"><strong>Important limitations:</strong> This is an early source transformer, not a Luau compiler or a Luraph/Luarmor-equivalent engine. Local renaming is conservative but does not fully resolve nested scopes, function parameters, or every Luau syntax form. String encoding is reversible, not encryption. Test output in Roblox Studio with scripts you own before using it.</div>
+<div class="footer">Processing stays in this browser. Avoid pasting secrets or scripts you do not have permission to modify.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), source=$('source'), output=$('output');
+const opts=['rename','strings','comments','compact','asciiArt'];
+const presets={light:{rename:true,strings:false,comments:true,compact:false,asciiArt:false},balanced:{rename:true,strings:true,comments:true,compact:true,asciiArt:true},strong:{rename:true,strings:true,comments:true,compact:true,asciiArt:true}};
+$('preset').addEventListener('change',()=>{const p=presets[$('preset').value];if(!p)return;for(const k of opts)$(k).checked=p[k]});
+for(const k of opts)$(k).addEventListener('change',()=>{$('preset').value='custom'});
+source.addEventListener('input',()=>{$('inputCount').textContent=source.value.length.toLocaleString()+' characters';$('inSize').textContent=formatSize(source.value.length)});
+function formatSize(n){return n.toLocaleString()+' B'}
+function tokenize(code){
+ const out=[];let i=0;
+ while(i<code.length){const start=i,c=code[i],n=code[i+1];
+  if(/\s/.test(c)){i++;while(i<code.length&&/\s/.test(code[i]))i++;out.push({v:code.slice(start,i),t:'ws'});continue}
+  if(c==='-'&&n==='-'){i+=2;if(code[i]==='['){const m=code.slice(i).match(/^\[(=*)\[/);if(m){const close=']'+m[1]+']';i+=m[0].length;const end=code.indexOf(close,i);i=end<0?code.length:end+close.length;out.push({v:code.slice(start,i),t:'comment'});continue}}
+   while(i<code.length&&code[i]!=='\n')i++;out.push({v:code.slice(start,i),t:'comment'});continue}
+  if(c==="'"||c==='"'){i++;while(i<code.length){if(code[i]==='\\'){i=Math.min(code.length,i+2);continue}if(code[i]===c){i++;break}i++}out.push({v:code.slice(start,i),t:'str'});continue}
+  if(c==='['){const m=code.slice(i).match(/^\[(=*)\[/);if(m){const close=']'+m[1]+']';i+=m[0].length;const end=code.indexOf(close,i);i=end<0?code.length:end+close.length;out.push({v:code.slice(start,i),t:'str'});continue}}
+  if(/[A-Za-z_]/.test(c)){i++;while(i<code.length&&/[A-Za-z0-9_]/.test(code[i]))i++;out.push({v:code.slice(start,i),t:'id'});continue}
+  if(/[0-9]/.test(c)){i++;while(i<code.length&&/[A-Za-z0-9_.]/.test(code[i]))i++;out.push({v:code.slice(start,i),t:'num'});continue}
+  const op=['...','..=','//','=','==','~=','<=','>=','..','::','+=','-=','*=','/=','%=','^='];let found=op.find(x=>code.startsWith(x,i));if(found){i+=found.length;out.push({v:found,t:'p'});continue}
+  i++;out.push({v:code.slice(start,i),t:'p'});
+ }
+ return out;
+}
+const keywords=new Set('and break do else elseif end false for function if in local nil not or repeat return then true until while continue type export typeof self'.split(' '));
+function sig(ts,i,step=1){for(let j=i;j>=0&&j<ts.length;j+=step)if(ts[j].t!=='ws'&&ts[j].t!=='comment')return j;return -1}
+function localRenameMap(ts){
+ const declarations=new Map(), ambiguous=new Set();
+ for(let i=0;i<ts.length;i++){
+  if(ts[i].t!=='id'||ts[i].v!=='local')continue;
+  let j=sig(ts,i+1);if(j<0)continue;
+  if(ts[j].t==='id'&&ts[j].v==='function'){let k=sig(ts,j+1);if(k>=0&&ts[k].t==='id')add(ts[k].v);continue}
+  let k=j,expect=true,steps=0;
+  while(k<ts.length&&steps++<100){
+   if(ts[k].t==='ws'&&ts[k].v.includes('\n'))break;
+   if(ts[k].t==='p'&&ts[k].v==='=')break;
+   if(ts[k].t==='id'&&expect&&!keywords.has(ts[k].v)){add(ts[k].v);expect=false}
+   else if(ts[k].t==='p'&&ts[k].v===',')expect=true;
+   else if(ts[k].t==='ws'||ts[k].t==='comment'){}
+   else break;
+   k++;
+  }
+ }
+ function add(name){if(declarations.has(name))ambiguous.add(name);else declarations.set(name,1)}
+ for(const n of ambiguous)declarations.delete(n);
+ const map=new Map();let id=0;for(const n of declarations.keys())map.set(n,'_0x'+(++id).toString(16).padStart(3,'0'));
+ return map;
+}
+function transform(code,settings){
+ const ts=tokenize(code),map=settings.rename?localRenameMap(ts):new Map();let out='';
+ for(let i=0;i<ts.length;i++){
+  const t=ts[i];
+  if(t.t==='comment'&&settings.comments){if(t.v.includes('\n'))out+='\\n'.repeat((t.v.match(/\n/g)||[]).length);continue}
+  if(t.t==='str'&&settings.strings&&((t.v[0]==='"'||t.v[0]==="'")&&t.v.length>=2)){
+   const inner=t.v.slice(1,-1);
+   if(!inner.includes('\\')&&!inner.includes('\n')&&/^[\x20-\x7e]*$/.test(inner)){
+    const codes=Array.from(inner).map(ch=>ch.charCodeAt(0));out+=codes.length?'string.char('+codes.join(',')+')':"''";continue;
+   }
+  }
+  if(t.t==='id'&&map.has(t.v)){
+   const prev=sig(ts,i-1,-1),next=sig(ts,i+1);
+   const isProperty=prev>=0&&['.','..',':'].includes(ts[prev].v);
+   const isKey=next>=0&&ts[next].v==='='&&prev>=0&&['{',',',';'].includes(ts[prev].v);
+   if(!isProperty&&!isKey){out+=map.get(t.v);continue}
+  }
+  out+=t.v;
+ }
+ if(settings.compact)out=compactTokens(out,settings.comments);
+ if(settings.asciiArt)out=asciiBanner()+'\\n'+out;
+ return {code:out,names:map.size};
+}
+function compactTokens(code,removeComments){
+ const ts=tokenize(code);let out='',prev=null;
+ for(const t of ts){
+  if(t.t==='ws'){if(t.v.includes('\n')){if(!out.endsWith('\n'))out+='\n'}else if(out&&!out.endsWith(' '))out+=' ';continue}
+  if(t.t==='comment'){if(removeComments)continue;if(out&&!out.endsWith('\n'))out+=' ';out+=t.v+'\n';prev=null;continue}
+  if(prev&&needsSpace(prev,t))out+=' ';
+  out+=t.v;prev=t;
+ }
+ return out.trim();
+}
+function needsSpace(a,b){const word=t=>t.t==='id'||t.t==='num'||t.t==='str';if(word(a)&&word(b))return true;if(a.t==='num'&&b.v[0]==='.')return true;if(a.v==='-'&&b.v[0]==='-')return true;return false}
+
+function asciiBanner(){
+ return [
+ '--  ____  _                 _       ',
+ '-- / ___|(_)_ __ ___  _ __ | | ___  ',
+ '-- \\___ \\| |  _ ` _ \\|  _ \\| |/ _ \\ ',
+ '--  ___) | | | | | | | |_) | | (_) |',
+ '-- |____/|_|_| |_| |_| .__/|_|\\___/ ',
+ '--                   |_|             ',
+ '-- Simple Obfuscator 2'
+ ].join('\\n');
+}
+function run(){
+ const code=source.value;if(!code.trim()){$('outputStatus').textContent='Paste some Luau code first.';$('outputStatus').className='status error';return}
+ const settings={};for(const k of opts)settings[k]=$(k).checked;
+ try{const result=transform(code,settings);output.value=result.code;$('outputCount').textContent=result.code.length.toLocaleString()+' characters';$('inSize').textContent=formatSize(code.length);$('outSize').textContent=formatSize(result.code.length);const diff=code.length?((result.code.length-code.length)/code.length*100):0;$('delta').textContent=(diff>0?'+':'')+diff.toFixed(1)+'%';$('names').textContent=result.names.toString();$('outputStatus').textContent='Finished in your browser. Review and test the result before use.';$('outputStatus').className='status good'}catch(e){$('outputStatus').textContent='Transformation failed: '+e.message;$('outputStatus').className='status error'}
+}
+$('run').addEventListener('click',run);
+$('clear').addEventListener('click',()=>{source.value='';output.value='';$('inputCount').textContent='0 characters';$('outputCount').textContent='0 characters';$('inputStatus').textContent='Paste a script to begin.';$('outputStatus').textContent='Output will appear here.';$('outputStatus').className='status';for(const id of ['inSize','outSize','delta','names'])$(id).textContent='—'});
+$('copy').addEventListener('click',async()=>{if(!output.value)return;try{await navigator.clipboard.writeText(output.value);$('outputStatus').textContent='Output copied to clipboard.';$('outputStatus').className='status good'}catch(e){output.focus();output.select();$('outputStatus').textContent='Clipboard access was blocked. Select the output and copy it manually.';$('outputStatus').className='status'}});
+$('download').addEventListener('click',()=>{if(!output.value)return;const blob=new Blob([output.value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='obfuscated.luau';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+$('useOutput').addEventListener('click',()=>{if(!output.value)return;source.value=output.value;$('inputCount').textContent=source.value.length.toLocaleString()+' characters';$('inSize').textContent=formatSize(source.value.length);window.scrollTo({top:0,behavior:'smooth'})});
+</script>
+</body>
+</html>
