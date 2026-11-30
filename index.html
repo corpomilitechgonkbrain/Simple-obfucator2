@@ -1,155 +1,676 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0d14">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0d12">
 <title>Simple Obfuscator 2</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0d14;--panel:#121827;--panel2:#0d1320;--line:#283247;--text:#edf1ff;--muted:#9aa8c2;--accent:#8b5cf6;--accent2:#6d28d9;--good:#6ee7b7;--warn:#fcd34d;--bad:#fca5a5}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#29204b 0,#0b0d14 48%);color:var(--text);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{max-width:1180px;margin:auto;padding:26px 18px 50px}.header{display:flex;align-items:center;gap:13px;margin-bottom:22px}.logo{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(140deg,#c4b5fd,#6d28d9);font-weight:900;font-size:24px;box-shadow:0 8px 30px #6d28d933}.header h1{margin:0;font-size:clamp(23px,4vw,32px);letter-spacing:-.8px}.header p{margin:3px 0 0;color:var(--muted);font-size:13px}.pill{margin-left:auto;padding:5px 10px;border:1px solid #47376b;background:#211a36;color:#c4b5fd;border-radius:999px;font-size:11px;letter-spacing:.5px}
-.toolbar,.settings,.pane,.stats{border:1px solid var(--line);background:var(--panel);border-radius:14px}.toolbar{display:flex;flex-wrap:wrap;gap:9px;padding:12px;margin-bottom:13px;align-items:center}.selectwrap{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}select{background:#20283a;color:var(--text);border:1px solid #39445c;border-radius:8px;padding:8px 10px}
-button{border:1px solid #3a455d;background:#20283a;color:var(--text);padding:10px 13px;border-radius:9px;font-weight:650;cursor:pointer}button:hover{filter:brightness(1.13)}button.primary{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:#9b7bf7}button:disabled{opacity:.4;cursor:not-allowed}.spacer{flex:1}
-.settings{padding:14px;margin-bottom:13px}.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.settings-head strong{font-size:14px}.settings-head span{color:var(--muted);font-size:12px}.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.check{display:flex;align-items:flex-start;gap:9px;padding:10px;background:var(--panel2);border:1px solid #273147;border-radius:10px;font-size:13px}.check input{accent-color:var(--accent);margin-top:3px;width:16px;height:16px;flex-shrink:0}.check b{display:block;font-size:13px}.check small{display:block;color:var(--muted);font-size:11px;line-height:1.35;margin-top:2px}
-.editors{display:grid;grid-template-columns:1fr 1fr;gap:13px}.pane{min-width:0;overflow:hidden}.panehead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:700}.panehead small{color:var(--muted);font-weight:400;font-size:12px}textarea{display:block;width:100%;min-height:370px;resize:vertical;border:0;outline:0;background:#0b101a;color:#dce5ff;padding:15px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4}textarea::placeholder{color:#66738b}.status{padding:10px 14px;border-top:1px solid #202a3d;color:var(--muted);font-size:12px;min-height:40px}.status.good{color:var(--good)}.status.error{color:var(--bad)}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:13px;overflow:hidden}.stat{padding:12px 14px;border-right:1px solid var(--line)}.stat:last-child{border:0}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:18px;margin-top:2px}
-.notice{margin-top:14px;padding:13px 15px;border:1px solid #51452c;background:#211d14;color:#e9d7a4;border-radius:12px;font-size:12px}.footer{color:var(--muted);font-size:11px;margin-top:14px}
-@media(max-width:800px){.checks{grid-template-columns:repeat(2,minmax(0,1fr))}.editors{grid-template-columns:1fr}textarea{min-height:260px}.pill{display:none}}
-@media(max-width:430px){.checks{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+:root{color-scheme:dark;--bg:#0b0d12;--panel:#121620;--border:#293146;--text:#edf1fa;--muted:#929cb0;--accent:#8b7bff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}
+main{width:min(1120px,94%);margin:28px auto}
+h1{font-size:clamp(27px,5vw,39px);margin:0;letter-spacing:-1px}
+h1 span{color:var(--accent)}
+header p,.muted{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:19px;margin:16px 0}
+h2{font-size:16px;margin:0 0 14px}
+label{display:block;font-weight:600;margin-bottom:7px}
+textarea{width:100%;min-height:230px;resize:vertical;background:#090c12;color:#edf1fa;border:1px solid var(--border);border-radius:9px;padding:13px;font:13px/1.6 ui-monospace,Consolas,monospace;tab-size:2}
+textarea:focus,select:focus,input[type=text]:focus{outline:1px solid var(--accent);border-color:var(--accent)}
+select,input[type=text]{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:#0b0e15;color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+.check{display:flex;align-items:center;gap:9px;font-weight:500;margin:0}
+.check input{accent-color:var(--accent);width:16px;height:16px;flex-shrink:0}
+.buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+button,.filelabel{border:1px solid var(--border);border-radius:8px;padding:10px 14px;background:#1b2130;color:var(--text);font-weight:650;cursor:pointer}
+button.primary{background:#6554e8;border-color:#6554e8}
+button:hover,.filelabel:hover{filter:brightness(1.15)}
+.filelabel input{display:none}
+.status{font-size:13px;color:var(--muted);margin-top:12px;overflow-wrap:anywhere;min-height:20px}
+.note{border-left:3px solid #d6a84b;background:#19170f;color:#e8d9ae;border-radius:5px;padding:11px 13px;font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:14px}
+.metric{background:#0b0e15;border:1px solid var(--border);border-radius:8px;padding:11px}
+.metric strong{display:block;font-size:20px}
+.metric span{color:var(--muted);font-size:12px}
+small{color:var(--muted)}
+footer{padding:12px 0;color:var(--muted);font-size:12px}
+@media(max-width:600px){main{margin:16px auto}.panel{padding:14px}textarea{min-height:190px}}
 </style>
 </head>
 <body>
 <main>
-<header class="header"><div class="logo">S</div><div><h1>Simple Obfuscator <span style="color:#c4b5fd">2</span></h1><p>Luau source transformer · Runs locally in your browser</p></div><span class="pill">NO SERVER REQUIRED</span></header>
-<section class="toolbar">
-<label class="selectwrap">Preset
-<select id="preset"><option value="balanced">Balanced</option><option value="light">Light</option><option value="strong">More transformations</option><option value="custom">Custom</option></select></label>
-<span class="spacer"></span><button id="clear">Clear</button><button id="run" class="primary">Obfuscate code</button>
-</section>
-<section class="settings">
-<div class="settings-head"><strong>Transformation options</strong><span>Choose the changes to apply</span></div>
-<div class="checks">
-<label class="check"><input id="rename" type="checkbox" checked><span><b>Rename simple locals</b><small>Conservative identifier renaming; not full scope analysis</small></span></label>
-<label class="check"><input id="strings" type="checkbox"><span><b>Encode plain strings</b><small>Converts simple ASCII literals to string.char()</small></span></label>
-<label class="check"><input id="comments" type="checkbox"><span><b>Remove comments</b><small>Removes Lua comments while keeping line breaks</small></span></label>
-<label class="check"><input id="compact" type="checkbox"><span><b>Compact whitespace</b><small>Reduces repeated spaces between tokens</small></span></label>
-<label class="check"><input id="asciiArt" type="checkbox"><span><b>Add ASCII-art header</b><small>Adds a text-art banner as Luau comments; code still runs normally</small></span></label>
-</div></section>
-<section class="editors">
-<div class="pane"><div class="panehead"><span>Input Luau</span><small id="inputCount">0 characters</small></div><textarea id="source" spellcheck="false" placeholder="-- Paste a Luau script you own here&#10;local message = &quot;Hello Roblox!&quot;&#10;print(message)"></textarea><div class="status" id="inputStatus">Paste a script to begin.</div></div>
-<div class="pane"><div class="panehead"><span>Output</span><small id="outputCount">0 characters</small></div><textarea id="output" spellcheck="false" readonly placeholder="Your transformed code will appear here."></textarea><div class="status" id="outputStatus">Output will appear here.</div></div>
-</section>
-<section class="stats">
-<div class="stat"><span>Input size</span><strong id="inSize">—</strong></div><div class="stat"><span>Output size</span><strong id="outSize">—</strong></div><div class="stat"><span>Size change</span><strong id="delta">—</strong></div><div class="stat"><span>Names selected</span><strong id="names">—</strong></div>
-</section>
-<div class="actions"><button id="copy">Copy output</button><button id="download">Download .luau</button><button id="useOutput">Move output to input</button></div>
-<div class="notice"><strong>Important limitations:</strong> This is an early source transformer, not a Luau compiler or a Luraph/Luarmor-equivalent engine. Local renaming is conservative but does not fully resolve nested scopes, function parameters, or every Luau syntax form. String encoding is reversible, not encryption. Test output in Roblox Studio with scripts you own before using it.</div>
-<div class="footer">Processing stays in this browser. Avoid pasting secrets or scripts you do not have permission to modify.</div>
-</main>
-<script>
-const $=id=>document.getElementById(id), source=$('source'), output=$('output');
-const opts=['rename','strings','comments','compact','asciiArt'];
-const presets={light:{rename:true,strings:false,comments:true,compact:false,asciiArt:false},balanced:{rename:true,strings:true,comments:true,compact:true,asciiArt:true},strong:{rename:true,strings:true,comments:true,compact:true,asciiArt:true}};
-$('preset').addEventListener('change',()=>{const p=presets[$('preset').value];if(!p)return;for(const k of opts)$(k).checked=p[k]});
-for(const k of opts)$(k).addEventListener('change',()=>{$('preset').value='custom'});
-source.addEventListener('input',()=>{$('inputCount').textContent=source.value.length.toLocaleString()+' characters';$('inSize').textContent=formatSize(source.value.length)});
-function formatSize(n){return n.toLocaleString()+' B'}
-function tokenize(code){
- const out=[];let i=0;
- while(i<code.length){const start=i,c=code[i],n=code[i+1];
-  if(/\s/.test(c)){i++;while(i<code.length&&/\s/.test(code[i]))i++;out.push({v:code.slice(start,i),t:'ws'});continue}
-  if(c==='-'&&n==='-'){i+=2;if(code[i]==='['){const m=code.slice(i).match(/^\[(=*)\[/);if(m){const close=']'+m[1]+']';i+=m[0].length;const end=code.indexOf(close,i);i=end<0?code.length:end+close.length;out.push({v:code.slice(start,i),t:'comment'});continue}}
-   while(i<code.length&&code[i]!=='\n')i++;out.push({v:code.slice(start,i),t:'comment'});continue}
-  if(c==="'"||c==='"'){i++;while(i<code.length){if(code[i]==='\\'){i=Math.min(code.length,i+2);continue}if(code[i]===c){i++;break}i++}out.push({v:code.slice(start,i),t:'str'});continue}
-  if(c==='['){const m=code.slice(i).match(/^\[(=*)\[/);if(m){const close=']'+m[1]+']';i+=m[0].length;const end=code.indexOf(close,i);i=end<0?code.length:end+close.length;out.push({v:code.slice(start,i),t:'str'});continue}}
-  if(/[A-Za-z_]/.test(c)){i++;while(i<code.length&&/[A-Za-z0-9_]/.test(code[i]))i++;out.push({v:code.slice(start,i),t:'id'});continue}
-  if(/[0-9]/.test(c)){i++;while(i<code.length&&/[A-Za-z0-9_.]/.test(code[i]))i++;out.push({v:code.slice(start,i),t:'num'});continue}
-  const op=['...','..=','//','=','==','~=','<=','>=','..','::','+=','-=','*=','/=','%=','^='];let found=op.find(x=>code.startsWith(x,i));if(found){i+=found.length;out.push({v:found,t:'p'});continue}
-  i++;out.push({v:code.slice(start,i),t:'p'});
- }
- return out;
-}
-const keywords=new Set('and break do else elseif end false for function if in local nil not or repeat return then true until while continue type export typeof self'.split(' '));
-function sig(ts,i,step=1){for(let j=i;j>=0&&j<ts.length;j+=step)if(ts[j].t!=='ws'&&ts[j].t!=='comment')return j;return -1}
-function localRenameMap(ts){
- const declarations=new Map(), ambiguous=new Set();
- for(let i=0;i<ts.length;i++){
-  if(ts[i].t!=='id'||ts[i].v!=='local')continue;
-  let j=sig(ts,i+1);if(j<0)continue;
-  if(ts[j].t==='id'&&ts[j].v==='function'){let k=sig(ts,j+1);if(k>=0&&ts[k].t==='id')add(ts[k].v);continue}
-  let k=j,expect=true,steps=0;
-  while(k<ts.length&&steps++<100){
-   if(ts[k].t==='ws'&&ts[k].v.includes('\n'))break;
-   if(ts[k].t==='p'&&ts[k].v==='=')break;
-   if(ts[k].t==='id'&&expect&&!keywords.has(ts[k].v)){add(ts[k].v);expect=false}
-   else if(ts[k].t==='p'&&ts[k].v===',')expect=true;
-   else if(ts[k].t==='ws'||ts[k].t==='comment'){}
-   else break;
-   k++;
-  }
- }
- function add(name){if(declarations.has(name))ambiguous.add(name);else declarations.set(name,1)}
- for(const n of ambiguous)declarations.delete(n);
- const map=new Map();let id=0;for(const n of declarations.keys())map.set(n,'_0x'+(++id).toString(16).padStart(3,'0'));
- return map;
-}
-function transform(code,settings){
- const ts=tokenize(code),map=settings.rename?localRenameMap(ts):new Map();let out='';
- for(let i=0;i<ts.length;i++){
-  const t=ts[i];
-  if(t.t==='comment'&&settings.comments){if(t.v.includes('\n'))out+='\\n'.repeat((t.v.match(/\n/g)||[]).length);continue}
-  if(t.t==='str'&&settings.strings&&((t.v[0]==='"'||t.v[0]==="'")&&t.v.length>=2)){
-   const inner=t.v.slice(1,-1);
-   if(!inner.includes('\\')&&!inner.includes('\n')&&/^[\x20-\x7e]*$/.test(inner)){
-    const codes=Array.from(inner).map(ch=>ch.charCodeAt(0));out+=codes.length?'string.char('+codes.join(',')+')':"''";continue;
-   }
-  }
-  if(t.t==='id'&&map.has(t.v)){
-   const prev=sig(ts,i-1,-1),next=sig(ts,i+1);
-   const isProperty=prev>=0&&['.','..',':'].includes(ts[prev].v);
-   const isKey=next>=0&&ts[next].v==='='&&prev>=0&&['{',',',';'].includes(ts[prev].v);
-   if(!isProperty&&!isKey){out+=map.get(t.v);continue}
-  }
-  out+=t.v;
- }
- if(settings.compact)out=compactTokens(out,settings.comments);
- if(settings.asciiArt)out=asciiBanner()+'\\n'+out;
- return {code:out,names:map.size};
-}
-function compactTokens(code,removeComments){
- const ts=tokenize(code);let out='',prev=null;
- for(const t of ts){
-  if(t.t==='ws'){if(t.v.includes('\n')){if(!out.endsWith('\n'))out+='\n'}else if(out&&!out.endsWith(' '))out+=' ';continue}
-  if(t.t==='comment'){if(removeComments)continue;if(out&&!out.endsWith('\n'))out+=' ';out+=t.v+'\n';prev=null;continue}
-  if(prev&&needsSpace(prev,t))out+=' ';
-  out+=t.v;prev=t;
- }
- return out.trim();
-}
-function needsSpace(a,b){const word=t=>t.t==='id'||t.t==='num'||t.t==='str';if(word(a)&&word(b))return true;if(a.t==='num'&&b.v[0]==='.')return true;if(a.v==='-'&&b.v[0]==='-')return true;return false}
+<header>
+<h1>Simple <span>Obfuscator</span> 2</h1>
+<p>Luau source transformer · Local processing · No backend required</p>
+</header>
 
-function asciiBanner(){
- return [
- '--  ____  _                 _       ',
- '-- / ___|(_)_ __ ___  _ __ | | ___  ',
- '-- \\___ \\| |  _ ` _ \\|  _ \\| |/ _ \\ ',
- '--  ___) | | | | | | | |_) | | (_) |',
- '-- |____/|_|_| |_| |_| .__/|_|\\___/ ',
- '--                   |_|             ',
- '-- Simple Obfuscator 2'
- ].join('\\n');
+<section class="panel">
+<label for="source">Input script</label>
+<textarea id="source" spellcheck="false" placeholder="Paste your Luau script here..."></textarea>
+<div class="buttons">
+<label class="filelabel">Open file<input id="file" type="file" accept=".lua,.luau,.txt"></label>
+<button id="example">Example</button>
+<button id="clear">Clear all</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>Obfuscation settings</h2>
+<div class="grid">
+<div>
+<label for="preset">Preset</label>
+<select id="preset">
+<option value="compat">Maximum compatibility</option>
+<option value="light">Light</option>
+<option value="balanced" selected>Balanced</option>
+<option value="heavy">Heavy</option>
+<option value="custom">Custom</option>
+</select>
+</div>
+<div>
+<label for="prefix">Identifier prefix</label>
+<input id="prefix" type="text" value="_v" maxlength="12">
+</div>
+<div>
+<label for="limit">Input limit</label>
+<select id="limit">
+<option value="1048576">1 MiB</option>
+<option value="5242880" selected>5 MiB</option>
+<option value="10485760">10 MiB</option>
+</select>
+</div>
+</div>
+
+<div class="checks" style="margin-top:20px">
+<label class="check"><input id="rename" type="checkbox" checked> Rename local identifiers</label>
+<label class="check"><input id="strings" type="checkbox" checked> Encode quoted strings</label>
+<label class="check"><input id="integrity" type="checkbox"> String integrity checks</label>
+<label class="check"><input id="comments" type="checkbox" checked> Remove comments</label>
+<label class="check"><input id="compact" type="checkbox" checked> Compact output</label>
+<label class="check"><input id="numbers" type="checkbox"> Mask simple integer literals</label>
+<label class="check"><input id="keepLines" type="checkbox"> Preserve comment line breaks</label>
+</div>
+
+<p class="muted" style="font-size:13px">Heavy enables all listed transformations. Integer masking is experimental and may affect Luau type syntax; leave it off for scripts using literal types.</p>
+
+<div class="buttons">
+<button class="primary" id="run">Obfuscate</button>
+<button id="copy">Copy output</button>
+<button id="download">Download .luau</button>
+</div>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<div class="metrics">
+<div class="metric"><strong id="inSize">0</strong><span>Input characters</span></div>
+<div class="metric"><strong id="outSize">0</strong><span>Output characters</span></div>
+<div class="metric"><strong id="ratio">—</strong><span>Size change</span></div>
+</div>
+</section>
+
+<section class="panel">
+<label for="output">Obfuscated output</label>
+<textarea id="output" spellcheck="false" readonly placeholder="Generated code appears here..."></textarea>
+</section>
+
+<div class="note">
+<strong>Compatibility warning:</strong> This is not a complete Luau parser. Local renaming is conservative but cannot correctly resolve every scope. Client-side integrity checks can be removed by someone modifying the script. Always test the output in your target Luau runtime.
+</div>
+<footer>Simple Obfuscator 2 · GitHub Pages compatible · No external libraries</footer>
+</main>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const MiB = 1024 * 1024;
+
+const PRESETS = {
+  compat: {
+    rename:false, strings:false, integrity:false,
+    comments:true, compact:false, numbers:false, keepLines:true
+  },
+  light: {
+    rename:true, strings:false, integrity:false,
+    comments:true, compact:false, numbers:false, keepLines:true
+  },
+  balanced: {
+    rename:true, strings:true, integrity:false,
+    comments:true, compact:true, numbers:false, keepLines:false
+  },
+  heavy: {
+    rename:true, strings:true, integrity:true,
+    comments:true, compact:true, numbers:true, keepLines:false
+  }
+};
+
+const OPTION_IDS = [
+  "rename","strings","integrity","comments","compact","numbers","keepLines"
+];
+
+function getOptions() {
+  return {
+    rename:$("rename").checked,
+    strings:$("strings").checked,
+    integrity:$("integrity").checked,
+    comments:$("comments").checked,
+    compact:$("compact").checked,
+    numbers:$("numbers").checked,
+    keepLines:$("keepLines").checked,
+    prefix:$("prefix").value || "_v"
+  };
 }
-function run(){
- const code=source.value;if(!code.trim()){$('outputStatus').textContent='Paste some Luau code first.';$('outputStatus').className='status error';return}
- const settings={};for(const k of opts)settings[k]=$(k).checked;
- try{const result=transform(code,settings);output.value=result.code;$('outputCount').textContent=result.code.length.toLocaleString()+' characters';$('inSize').textContent=formatSize(code.length);$('outSize').textContent=formatSize(result.code.length);const diff=code.length?((result.code.length-code.length)/code.length*100):0;$('delta').textContent=(diff>0?'+':'')+diff.toFixed(1)+'%';$('names').textContent=result.names.toString();$('outputStatus').textContent='Finished in your browser. Review and test the result before use.';$('outputStatus').className='status good'}catch(e){$('outputStatus').textContent='Transformation failed: '+e.message;$('outputStatus').className='status error'}
+
+function applyPreset(name) {
+  const p = PRESETS[name];
+  if (!p) return;
+  for (const id of OPTION_IDS) $(id).checked = p[id];
 }
-$('run').addEventListener('click',run);
-$('clear').addEventListener('click',()=>{source.value='';output.value='';$('inputCount').textContent='0 characters';$('outputCount').textContent='0 characters';$('inputStatus').textContent='Paste a script to begin.';$('outputStatus').textContent='Output will appear here.';$('outputStatus').className='status';for(const id of ['inSize','outSize','delta','names'])$(id).textContent='—'});
-$('copy').addEventListener('click',async()=>{if(!output.value)return;try{await navigator.clipboard.writeText(output.value);$('outputStatus').textContent='Output copied to clipboard.';$('outputStatus').className='status good'}catch(e){output.focus();output.select();$('outputStatus').textContent='Clipboard access was blocked. Select the output and copy it manually.';$('outputStatus').className='status'}});
-$('download').addEventListener('click',()=>{if(!output.value)return;const blob=new Blob([output.value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='obfuscated.luau';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-$('useOutput').addEventListener('click',()=>{if(!output.value)return;source.value=output.value;$('inputCount').textContent=source.value.length.toLocaleString()+' characters';$('inSize').textContent=formatSize(source.value.length);window.scrollTo({top:0,behavior:'smooth'})});
+
+$("preset").addEventListener("change", () => applyPreset($("preset").value));
+
+for (const id of OPTION_IDS) {
+  $(id).addEventListener("change", () => $("preset").value = "custom");
+}
+
+$("file").addEventListener("change", async e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+
+  const limit = Number($("limit").value);
+  if (file.size > limit) {
+    setStatus("File exceeds the selected input limit.");
+    e.target.value = "";
+    return;
+  }
+
+  try {
+    $("source").value = await file.text();
+    updateInputMetrics();
+    setStatus("Loaded " + file.name);
+  } catch {
+    setStatus("Could not read that file.");
+  }
+  e.target.value = "";
+});
+
+$("source").addEventListener("input", updateInputMetrics);
+
+$("example").addEventListener("click", () => {
+  $("source").value =
+`-- Example Luau
+local greeting = "Hello, world!"
+local count = 3
+
+local function sayMessage(message)
+    print(message, count)
+end
+
+sayMessage(greeting)`;
+  updateInputMetrics();
+  setStatus("Example loaded.");
+});
+
+$("clear").addEventListener("click", () => {
+  $("source").value = "";
+  $("output").value = "";
+  updateInputMetrics();
+  updateOutputMetrics();
+  setStatus("");
+});
+
+$("run").addEventListener("click", () => {
+  const source = $("source").value;
+  const limit = Number($("limit").value);
+
+  if (!source.trim()) {
+    setStatus("Paste some Luau code first.");
+    return;
+  }
+
+  if (source.length > limit) {
+    setStatus("Input exceeds the selected character limit.");
+    return;
+  }
+
+  try {
+    const result = obfuscate(source, getOptions());
+    $("output").value = result;
+    updateInputMetrics();
+    updateOutputMetrics();
+    setStatus("Transformation completed. Test the result before using it.");
+  } catch (err) {
+    setStatus("Error: " + err.message);
+  }
+});
+
+$("copy").addEventListener("click", async () => {
+  const value = $("output").value;
+  if (!value) return setStatus("There is no output to copy.");
+
+  try {
+    await navigator.clipboard.writeText(value);
+    setStatus("Output copied.");
+  } catch {
+    $("output").focus();
+    $("output").select();
+    setStatus(document.execCommand("copy")
+      ? "Output copied."
+      : "Select the output and copy it manually.");
+  }
+});
+
+$("download").addEventListener("click", () => {
+  const value = $("output").value;
+  if (!value) return setStatus("Generate output first.");
+
+  const url = URL.createObjectURL(
+    new Blob([value], {type:"text/plain;charset=utf-8"})
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "obfuscated.luau";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setStatus("Download started.");
+});
+
+function setStatus(text) {
+  $("status").textContent = text;
+}
+
+function updateInputMetrics() {
+  $("inSize").textContent = $("source").value.length.toLocaleString();
+}
+
+function updateOutputMetrics() {
+  const input = $("source").value.length;
+  const output = $("output").value.length;
+  $("outSize").textContent = output.toLocaleString();
+  $("ratio").textContent = input
+    ? ((output - input) / input * 100).toFixed(1) + "%"
+    : "—";
+}
+
+/*
+ * Lexes source while preserving quoted strings and long-bracket strings.
+ * It detects unterminated strings and long-bracket constructs.
+ */
+function tokenize(source) {
+  const tokens = [];
+  let i = 0;
+
+  const push = (type, value) => tokens.push({type,value});
+
+  function longOpen(pos) {
+    const m = source.slice(pos).match(/^\[(=*)\[/);
+    return m ? {open:m[0], close:"]" + m[1] + "]"} : null;
+  }
+
+  while (i < source.length) {
+    const start = i;
+    const ch = source[i];
+
+    if (/\s/.test(ch)) {
+      i++;
+      while (i < source.length && /\s/.test(source[i])) i++;
+      push("ws",source.slice(start,i));
+      continue;
+    }
+
+    if (source.startsWith("--",i)) {
+      i += 2;
+      const long = longOpen(i);
+
+      if (long) {
+        i += long.open.length;
+        const end = source.indexOf(long.close,i);
+        if (end < 0) throw new Error("Unclosed long-bracket comment.");
+        i = end + long.close.length;
+      } else {
+        while (i < source.length && source[i] !== "\n" && source[i] !== "\r") i++;
+      }
+
+      push("comment",source.slice(start,i));
+      continue;
+    }
+
+    if (ch === "'" || ch === '"') {
+      const quote = ch;
+      i++;
+      let closed = false;
+
+      while (i < source.length) {
+        if (source[i] === "\\") {
+          i += 2;
+        } else if (source[i] === quote) {
+          i++;
+          closed = true;
+          break;
+        } else if (source[i] === "\n" || source[i] === "\r") {
+          throw new Error("Unexpected newline in quoted string.");
+        } else {
+          i++;
+        }
+      }
+
+      if (!closed) throw new Error("Unclosed quoted string.");
+      push("string",source.slice(start,i));
+      continue;
+    }
+
+    const long = ch === "[" ? longOpen(i) : null;
+    if (long) {
+      i += long.open.length;
+      const end = source.indexOf(long.close,i);
+      if (end < 0) throw new Error("Unclosed long-bracket string.");
+      i = end + long.close.length;
+      push("longstring",source.slice(start,i));
+      continue;
+    }
+
+    if (/[A-Za-z_]/.test(ch)) {
+      i++;
+      while (i < source.length && /[A-Za-z0-9_]/.test(source[i])) i++;
+      push("id",source.slice(start,i));
+      continue;
+    }
+
+    if (/[0-9]/.test(ch) ||
+        (ch === "." && /[0-9]/.test(source[i+1] || ""))) {
+      const match = source.slice(i).match(
+        /^(?:0[xX][0-9a-fA-F]+(?:\.[0-9a-fA-F]*)?(?:[pP][+-]?\d+)?|0[bB][01]+|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/
+      );
+
+      if (match) {
+        i += match[0].length;
+        push("number",match[0]);
+        continue;
+      }
+    }
+
+    const operators = [
+      "...","..=","//=","<<=",">>=","==","~=","<=",">=",
+      "::","..","//","+=","-=","*=","/=","%=","^=",
+      "<<",">>","->"
+    ];
+    const op = operators.find(s => source.startsWith(s,i));
+
+    if (op) {
+      i += op.length;
+      push("symbol",op);
+    } else {
+      i++;
+      push("symbol",ch);
+    }
+  }
+
+  return tokens;
+}
+
+/* Decodes supported Lua/Luau quoted-string escapes. */
+function decodeString(raw) {
+  const quote = raw[0];
+  if ((quote !== "'" && quote !== '"') || raw.at(-1) !== quote) return null;
+
+  const body = raw.slice(1,-1);
+  let out = "";
+
+  for (let i=0;i<body.length;i++) {
+    const ch = body[i];
+
+    if (ch !== "\\") {
+      out += ch;
+      continue;
+    }
+
+    if (++i >= body.length) return null;
+    const e = body[i];
+
+    const simple = {
+      a:"\x07",b:"\b",f:"\f",n:"\n",r:"\r",
+      t:"\t",v:"\x0b","\\":"\\",'"':'"',"'":"'"
+    };
+
+    if (Object.hasOwn(simple,e)) {
+      out += simple[e];
+    } else if (e === "\n") {
+      out += "\n";
+    } else if (e === "\r") {
+      if (body[i+1] === "\n") i++;
+      out += "\n";
+    } else if (e === "z") {
+      while (i+1<body.length && /\s/.test(body[i+1])) i++;
+    } else if (/[0-9]/.test(e)) {
+      let digits=e;
+      while (digits.length<3 && /[0-9]/.test(body[i+1] || "")) digits += body[++i];
+      const n=Number(digits);
+      if (n>255) return null;
+      out += String.fromCharCode(n);
+    } else if (e==="x" && /^[0-9a-fA-F]{2}$/.test(body.slice(i+1,i+3))) {
+      out += String.fromCharCode(parseInt(body.slice(i+1,i+3),16));
+      i += 2;
+    } else {
+      return null;
+    }
+  }
+
+  return out;
+}
+
+/*
+ * Encodes supported byte strings with string.char.
+ * The optional checksum detects accidental or partial changes to the
+ * encoded data; it is not a cryptographic signature.
+ */
+function encodeString(raw,integrity) {
+  const value=decodeString(raw);
+  if (value===null) return raw;
+
+  const bytes=[];
+  for(let i=0;i<value.length;i++){
+    const n=value.charCodeAt(i);
+    if(n>255) return raw;
+    bytes.push(n);
+  }
+
+  if(!bytes.length) return '""';
+  const encoded="string.char("+bytes.join(",")+")";
+  if(!integrity) return encoded;
+
+  let hash=7;
+  for(const byte of bytes) hash=(hash*31+byte)%2147483647;
+
+  return "(function() local s="+encoded+
+    ";local h=7;for i=1,#s do "+
+    "h=(h*31+string.byte(s,i))%2147483647 end;"+
+    "if h~="+hash+
+    " then error('String integrity check failed',0) end;return s end)()";
+}
+
+const KEYWORDS=new Set([
+  "and","break","continue","do","else","elseif","end","export",
+  "false","for","function","if","in","local","nil","not","or",
+  "repeat","return","then","true","type","typeof","until","while"
+]);
+
+/*
+ * Conservative identifier replacement. It is not scope-aware and should
+ * be disabled for scripts that rely on ambiguous identifier resolution.
+ */
+function renameLocals(tokens,prefix) {
+  const sig=tokens.filter(t=>t.type!=="ws" && t.type!=="comment");
+  const candidates=new Set();
+
+  function add(i) {
+    const t=sig[i];
+    if(t && t.type==="id" && !KEYWORDS.has(t.value)) candidates.add(t.value);
+  }
+
+  for(let i=0;i<sig.length;i++){
+    if(sig[i].value==="local"){
+      let j=i+1;
+      if(sig[j]?.value==="function"){
+        add(j+1);
+        continue;
+      }
+
+      while(j<sig.length && sig[j].type==="id"){
+        add(j);
+        j++;
+        if(sig[j]?.value===",") j++;
+        else break;
+      }
+    }
+
+    if(sig[i].value==="function"){
+      let j=i+1;
+      while(j<sig.length && sig[j].value!=="(" &&
+            sig[j].value!=="do" && sig[j].value!=="end") j++;
+
+      if(sig[j]?.value==="("){
+        for(j++;j<sig.length && sig[j].value!==")";j++){
+          if(sig[j].type==="id" && !KEYWORDS.has(sig[j].value)) add(j);
+        }
+      }
+    }
+  }
+
+  const map=new Map();
+  let index=0;
+  for(const name of candidates) map.set(name,prefix+index++.toString(36));
+
+  // Avoid renaming properties after member-access operators.
+  let previous=null;
+  for(const t of tokens){
+    if(t.type==="id" && map.has(t.value) &&
+       (!previous || ![".",":","::"].includes(previous.value))){
+      t.value=map.get(t.value);
+    }
+    if(t.type!=="ws" && t.type!=="comment") previous=t;
+  }
+}
+
+/*
+ * Optional experimental integer masking. Only ordinary decimal integers
+ * in a limited range are transformed. Type annotations are not parsed,
+ * so do not enable this for code that uses numeric literal types.
+ */
+function maskIntegers(tokens) {
+  for(let i=0;i<tokens.length;i++){
+    const t=tokens[i];
+    if(t.type!=="number" || !/^(0|[1-9]\d*)$/.test(t.value)) continue;
+
+    const n=Number(t.value);
+    if(!Number.isSafeInteger(n) || n<2 || n>1000000) continue;
+
+    const prev=tokens[i-1];
+    const next=tokens[i+1];
+
+    // Avoid property access, decimals, and likely type annotations.
+    if(prev && prev.type!=="ws" && prev.value===".") continue;
+    if(next && next.type!=="ws" && next.value===".") continue;
+    if(prev && prev.type!=="ws" && prev.value===":") continue;
+
+    const a=Math.floor(n/2);
+    const b=n-a;
+    t.value="("+a+"+"+b+")";
+    t.type="transformed";
+  }
+}
+
+function needsSpace(a,b) {
+  if(!a || !b) return false;
+  const word=t=>t.type==="id" || t.type==="number";
+
+  if(word(a)&&word(b)) return true;
+  if(a.type==="number" && b.value[0]===".") return true;
+  if(a.value.endsWith(".") && b.value[0]===".") return true;
+
+  if((a.value==="-"&&b.value==="-") ||
+     (a.value==="/"&&(b.value==="/"||b.value==="*")) ||
+     (a.value==="="&&b.value==="=") ||
+     (a.value==="~"&&b.value==="=") ||
+     (a.value==="<"&&["=","<"].includes(b.value)) ||
+     (a.value===">"&&["=",">"].includes(b.value)) ||
+     (a.value==="."&&b.value===".") ||
+     (a.value===":"&&b.value===":")) return true;
+
+  return false;
+}
+
+function compactTokens(tokens,compact,keepLines) {
+  let out="",prev=null,pending="";
+
+  for(const t of tokens){
+    if(t.type==="ws"){
+      pending+=t.value;
+      continue;
+    }
+
+    if(t.type==="comment") continue;
+
+    if(compact){
+      if(needsSpace(prev,t)) out+=" ";
+    } else if(pending){
+      if(keepLines) {
+        const breaks=pending.match(/\r\n|\r|\n/g);
+        out+=breaks ? breaks.join("") : " ";
+      } else {
+        out+=pending;
+      }
+    } else if(needsSpace(prev,t)){
+      out+=" ";
+    }
+
+    out+=t.value;
+    prev=t;
+    pending="";
+  }
+
+  return out.trim();
+}
+
+function obfuscate(source,opts) {
+  const tokens=tokenize(source);
+
+  if(opts.comments){
+    for(let i=tokens.length-1;i>=0;i--){
+      if(tokens[i].type==="comment"){
+        const comment=tokens[i].value;
+        const lineBreaks=comment.match(/\r\n|\r|\n/g) || [];
+
+        if(opts.keepLines && lineBreaks.length){
+          tokens[i]={type:"ws",value:lineBreaks.join("")};
+        } else {
+          tokens.splice(i,1);
+        }
+      }
+    }
+  }
+
+  if(opts.rename){
+    const prefix=opts.prefix.replace(/[^A-Za-z0-9_]/g,"_") || "_v";
+    renameLocals(tokens,prefix);
+  }
+
+  if(opts.strings){
+    for(const t of tokens){
+      if(t.type==="string"){
+        t.value=encodeString(t.value,opts.integrity);
+        t.type="transformed";
+      }
+    }
+  }
+
+  if(opts.numbers) maskIntegers(tokens);
+
+  return compactTokens(tokens,opts.compact,opts.keepLines);
+}
+
+updateInputMetrics();
+updateOutputMetrics();
 </script>
 </body>
 </html>
