@@ -1,676 +1,699 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b0d12">
 <title>Simple Obfuscator 2</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0d12;--panel:#121620;--border:#293146;--text:#edf1fa;--muted:#929cb0;--accent:#8b7bff}
+:root{color-scheme:dark;--bg:#0a1020;--panel:#121b2d;--panel2:#1b2940;--line:#2b3a55;--text:#eaf0ff;--muted:#a2b0c8;--accent:#7ca8ff;--good:#76e0b0;--bad:#ff9696}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}
-main{width:min(1120px,94%);margin:28px auto}
-h1{font-size:clamp(27px,5vw,39px);margin:0;letter-spacing:-1px}
-h1 span{color:var(--accent)}
-header p,.muted{color:var(--muted)}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:19px;margin:16px 0}
-h2{font-size:16px;margin:0 0 14px}
-label{display:block;font-weight:600;margin-bottom:7px}
-textarea{width:100%;min-height:230px;resize:vertical;background:#090c12;color:#edf1fa;border:1px solid var(--border);border-radius:9px;padding:13px;font:13px/1.6 ui-monospace,Consolas,monospace;tab-size:2}
-textarea:focus,select:focus,input[type=text]:focus{outline:1px solid var(--accent);border-color:var(--accent)}
-select,input[type=text]{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:#0b0e15;color:var(--text)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
-.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
-.check{display:flex;align-items:center;gap:9px;font-weight:500;margin:0}
-.check input{accent-color:var(--accent);width:16px;height:16px;flex-shrink:0}
-.buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
-button,.filelabel{border:1px solid var(--border);border-radius:8px;padding:10px 14px;background:#1b2130;color:var(--text);font-weight:650;cursor:pointer}
-button.primary{background:#6554e8;border-color:#6554e8}
-button:hover,.filelabel:hover{filter:brightness(1.15)}
-.filelabel input{display:none}
-.status{font-size:13px;color:var(--muted);margin-top:12px;overflow-wrap:anywhere;min-height:20px}
-.note{border-left:3px solid #d6a84b;background:#19170f;color:#e8d9ae;border-radius:5px;padding:11px 13px;font-size:13px}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:14px}
-.metric{background:#0b0e15;border:1px solid var(--border);border-radius:8px;padding:11px}
-.metric strong{display:block;font-size:20px}
-.metric span{color:var(--muted);font-size:12px}
-small{color:var(--muted)}
-footer{padding:12px 0;color:var(--muted);font-size:12px}
-@media(max-width:600px){main{margin:16px auto}.panel{padding:14px}textarea{min-height:190px}}
+body{margin:0;background:radial-gradient(ellipse at top,#1a2a49,#0a1020 65%);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:26px 15px 50px}
+h1{font-size:clamp(28px,5vw,42px);margin:0;letter-spacing:-1px}
+h2{font-size:17px;margin:0 0 13px}
+p{color:var(--muted)}
+.panel{margin:14px 0;padding:17px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.profiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.profile{padding:11px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;text-align:left;cursor:pointer}
+.profile strong,.profile small{display:block}
+.profile small{font-size:11px;color:var(--muted);margin-top:3px}
+.profile.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}
+.opt{display:flex;align-items:flex-start;gap:9px;padding:11px;background:var(--panel2);border:1px solid var(--line);border-radius:9px}
+.opt input{margin-top:4px;accent-color:var(--accent)}
+.opt small{display:block;font-size:11px;color:var(--muted)}
+select,input[type=text],textarea{width:100%;background:#080e1a;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+textarea{min-height:235px;resize:vertical;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
+.field{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button.action{padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font-weight:650;cursor:pointer}
+button.primary{background:var(--accent);color:#081326;border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stat{padding:10px;background:var(--panel2);border-radius:8px;overflow-wrap:anywhere}
+.stat small{display:block;color:var(--muted)}
+.stat strong{font-size:17px}
+.note{padding:11px;border-left:3px solid #e3b55f;background:#2a2418;color:#f3deb2;font-size:12px;border-radius:5px}
+#status{min-height:24px;color:var(--good);margin-top:8px}
+.hidden{display:none!important}
+footer{font-size:12px;text-align:center;color:var(--muted);margin-top:25px}
+@media(max-width:500px){main{padding:16px 9px}.panel{padding:12px}textarea{min-height:200px}}
 </style>
 </head>
 <body>
 <main>
 <header>
-<h1>Simple <span>Obfuscator</span> 2</h1>
-<p>Luau source transformer · Local processing · No backend required</p>
+<h1>Simple Obfuscator 2</h1>
+<p>20 profiles · Optional features · Browser-only processing</p>
 </header>
 
 <section class="panel">
-<label for="source">Input script</label>
-<textarea id="source" spellcheck="false" placeholder="Paste your Luau script here..."></textarea>
-<div class="buttons">
-<label class="filelabel">Open file<input id="file" type="file" accept=".lua,.luau,.txt"></label>
-<button id="example">Example</button>
-<button id="clear">Clear all</button>
-</div>
+<h2>1. Select a profile</h2>
+<div class="profiles" id="profiles"></div>
 </section>
 
 <section class="panel">
-<h2>Obfuscation settings</h2>
-<div class="grid">
-<div>
-<label for="preset">Preset</label>
-<select id="preset">
-<option value="compat">Maximum compatibility</option>
-<option value="light">Light</option>
-<option value="balanced" selected>Balanced</option>
-<option value="heavy">Heavy</option>
-<option value="custom">Custom</option>
+<h2>2. Optional features</h2>
+<p>Every checkbox is independent. Turn off any feature you don't need.</p>
+<div class="options">
+<label class="opt"><input id="encodeStrings" type="checkbox"><span>Encode simple strings<small>Converts eligible ASCII literals to string.char calls</small></span></label>
+<label class="opt"><input id="decimalStrings" type="checkbox"><span>Decimal-escape strings<small>Alternative string encoding; overrides string.char encoding</small></span></label>
+<label class="opt"><input id="removeComments" type="checkbox"><span>Remove comments<small>Preserves line breaks found inside comments</small></span></label>
+<label class="opt"><input id="compact" type="checkbox"><span>Compact whitespace<small>Reduces unnecessary spaces while preserving token boundaries</small></span></label>
+<label class="opt"><input id="guard" type="checkbox"><span>Runtime sanity guard<small>Checks expected standard Luau globals</small></span></label>
+<label class="opt"><input id="expandedGuard" type="checkbox"><span>Expanded runtime checks<small>Additional checks for common standard-library functions</small></span></label>
+<label class="opt"><input id="metadata" type="checkbox"><span>Fingerprint metadata<small>Adds a non-cryptographic source fingerprint comment</small></span></label>
+<label class="opt"><input id="banner" type="checkbox"><span>Add output banner<small>Identifies the generated file and enabled profile</small></span></label>
+<label class="opt"><input id="normalizeLines" type="checkbox"><span>Normalize line endings<small>Changes CRLF/CR line endings to LF</small></span></label>
+<label class="opt"><input id="preserveBlankLines" type="checkbox"><span>Preserve blank lines<small>When compacting, retain repeated line breaks</small></span></label>
+</div>
+<label class="field" for="stringMethod">String encoding method</label>
+<select id="stringMethod">
+<option value="char">string.char(...)</option>
+<option value="decimal">Decimal byte escapes</option>
 </select>
-</div>
-<div>
-<label for="prefix">Identifier prefix</label>
-<input id="prefix" type="text" value="_v" maxlength="12">
-</div>
-<div>
-<label for="limit">Input limit</label>
-<select id="limit">
-<option value="1048576">1 MiB</option>
-<option value="5242880" selected>5 MiB</option>
-<option value="10485760">10 MiB</option>
-</select>
-</div>
-</div>
-
-<div class="checks" style="margin-top:20px">
-<label class="check"><input id="rename" type="checkbox" checked> Rename local identifiers</label>
-<label class="check"><input id="strings" type="checkbox" checked> Encode quoted strings</label>
-<label class="check"><input id="integrity" type="checkbox"> String integrity checks</label>
-<label class="check"><input id="comments" type="checkbox" checked> Remove comments</label>
-<label class="check"><input id="compact" type="checkbox" checked> Compact output</label>
-<label class="check"><input id="numbers" type="checkbox"> Mask simple integer literals</label>
-<label class="check"><input id="keepLines" type="checkbox"> Preserve comment line breaks</label>
-</div>
-
-<p class="muted" style="font-size:13px">Heavy enables all listed transformations. Integer masking is experimental and may affect Luau type syntax; leave it off for scripts using literal types.</p>
-
-<div class="buttons">
-<button class="primary" id="run">Obfuscate</button>
-<button id="copy">Copy output</button>
-<button id="download">Download .luau</button>
-</div>
-<div id="status" class="status" role="status" aria-live="polite"></div>
-<div class="metrics">
-<div class="metric"><strong id="inSize">0</strong><span>Input characters</span></div>
-<div class="metric"><strong id="outSize">0</strong><span>Output characters</span></div>
-<div class="metric"><strong id="ratio">—</strong><span>Size change</span></div>
-</div>
+<p class="note">String encoding options apply only to eligible simple ASCII quoted strings. Complex escapes, long-bracket strings, and non-ASCII strings are left unchanged. Runtime checks are compatibility checks, not unbreakable anti-tamper protection.</p>
 </section>
 
 <section class="panel">
-<label for="output">Obfuscated output</label>
+<h2>3. Input source</h2>
+<div class="actions">
+<button class="action" id="example">Load example</button>
+<button class="action" id="import">Import file</button>
+<button class="action" id="clear">Clear all</button>
+<input class="hidden" id="file" type="file" accept=".lua,.luau,.txt,text/plain">
+</div>
+<label class="field" for="source">Luau source code</label>
+<textarea id="source" spellcheck="false" placeholder="Paste your Luau code here..."></textarea>
+<div class="actions">
+<button class="action primary" id="run">Obfuscate</button>
+<button class="action" id="copy" disabled>Copy output</button>
+<button class="action" id="download" disabled>Download .luau</button>
+<button class="action" id="exportSettings">Export settings</button>
+<button class="action" id="importSettings">Import settings</button>
+<input class="hidden" id="settingsFile" type="file" accept=".json,application/json">
+</div>
+<div id="status" role="status" aria-live="polite"></div>
+</section>
+
+<section class="panel">
+<h2>4. Output and statistics</h2>
+<div class="stats">
+<div class="stat"><small>Input</small><strong id="inSize">0 B</strong></div>
+<div class="stat"><small>Output</small><strong id="outSize">0 B</strong></div>
+<div class="stat"><small>Size change</small><strong id="change">—</strong></div>
+<div class="stat"><small>Fingerprint</small><strong id="hash">—</strong></div>
+</div>
+<label class="field" for="output">Generated source</label>
 <textarea id="output" spellcheck="false" readonly placeholder="Generated code appears here..."></textarea>
 </section>
 
-<div class="note">
-<strong>Compatibility warning:</strong> This is not a complete Luau parser. Local renaming is conservative but cannot correctly resolve every scope. Client-side integrity checks can be removed by someone modifying the script. Always test the output in your target Luau runtime.
-</div>
-<footer>Simple Obfuscator 2 · GitHub Pages compatible · No external libraries</footer>
+<footer>Simple Obfuscator 2 · Local processing · No source upload</footer>
 </main>
 
 <script>
 "use strict";
 
 const $ = id => document.getElementById(id);
-const MiB = 1024 * 1024;
 
-const PRESETS = {
-  compat: {
-    rename:false, strings:false, integrity:false,
-    comments:true, compact:false, numbers:false, keepLines:true
-  },
-  light: {
-    rename:true, strings:false, integrity:false,
-    comments:true, compact:false, numbers:false, keepLines:true
-  },
-  balanced: {
-    rename:true, strings:true, integrity:false,
-    comments:true, compact:true, numbers:false, keepLines:false
-  },
-  heavy: {
-    rename:true, strings:true, integrity:true,
-    comments:true, compact:true, numbers:true, keepLines:false
-  }
+const defaults = {
+  encodeStrings:false,
+  decimalStrings:false,
+  removeComments:false,
+  compact:false,
+  guard:false,
+  expandedGuard:false,
+  metadata:false,
+  banner:false,
+  normalizeLines:false,
+  preserveBlankLines:false
 };
 
-const OPTION_IDS = [
-  "rename","strings","integrity","comments","compact","numbers","keepLines"
+const controls = Object.fromEntries(
+  Object.keys(defaults).map(key => [key,$(key)])
+);
+
+const profileList = [
+  ["Profile 01 · Clean","Original source; no transformations",{}],
+  ["Profile 02 · Strings","Basic string encoding",{encodeStrings:true}],
+  ["Profile 03 · Comments","Remove comments",{removeComments:true}],
+  ["Profile 04 · Compact","Compact whitespace",{compact:true}],
+  ["Profile 05 · Basic","Strings + comments",{encodeStrings:true,removeComments:true}],
+  ["Profile 06 · Small","Strings + comments + compact",{encodeStrings:true,removeComments:true,compact:true}],
+  ["Profile 07 · Decimal","Decimal-escape strings",{decimalStrings:true}],
+  ["Profile 08 · Clean Guard","Basic runtime checks",{guard:true}],
+  ["Profile 09 · Guarded","Strings + basic runtime checks",{encodeStrings:true,guard:true}],
+  ["Profile 10 · Standard","Common transformations",{encodeStrings:true,removeComments:true,compact:true,guard:true}],
+  ["Profile 11 · Metadata","Fingerprint metadata",{metadata:true}],
+  ["Profile 12 · Banner","Output identification banner",{banner:true}],
+  ["Profile 13 · Balanced","Common transformations + metadata",{encodeStrings:true,removeComments:true,compact:true,guard:true,metadata:true}],
+  ["Profile 14 · Expanded","Expanded runtime checks",{guard:true,expandedGuard:true}],
+  ["Profile 15 · Dense","Compact, comments, decimal strings",{decimalStrings:true,removeComments:true,compact:true}],
+  ["Profile 16 · Guarded Dense","Dense source + runtime checks",{decimalStrings:true,removeComments:true,compact:true,guard:true,expandedGuard:true}],
+  ["Profile 17 · Fingerprinted","Common transformations + metadata + banner",{encodeStrings:true,removeComments:true,compact:true,guard:true,metadata:true,banner:true}],
+  ["Profile 18 · Line-Safe","Comment removal with line breaks",{removeComments:true,preserveBlankLines:true}],
+  ["Profile 19 · Heavy","Expanded checks + common transformations",{encodeStrings:true,removeComments:true,compact:true,guard:true,expandedGuard:true,metadata:true}],
+  ["Profile 20 · Maximum","All main options enabled",{encodeStrings:true,removeComments:true,compact:true,guard:true,expandedGuard:true,metadata:true,banner:true,normalizeLines:true,preserveBlankLines:true}]
 ];
 
-function getOptions() {
-  return {
-    rename:$("rename").checked,
-    strings:$("strings").checked,
-    integrity:$("integrity").checked,
-    comments:$("comments").checked,
-    compact:$("compact").checked,
-    numbers:$("numbers").checked,
-    keepLines:$("keepLines").checked,
-    prefix:$("prefix").value || "_v"
-  };
-}
+let activeProfile = 0;
+let lastOutput = "";
 
-function applyPreset(name) {
-  const p = PRESETS[name];
-  if (!p) return;
-  for (const id of OPTION_IDS) $(id).checked = p[id];
-}
+const profileRoot = $("profiles");
 
-$("preset").addEventListener("change", () => applyPreset($("preset").value));
+profileList.forEach((profile,index) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "profile";
+  button.dataset.index = String(index);
 
-for (const id of OPTION_IDS) {
-  $(id).addEventListener("change", () => $("preset").value = "custom");
-}
+  const title = document.createElement("strong");
+  title.textContent = profile[0];
 
-$("file").addEventListener("change", async e => {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
+  const description = document.createElement("small");
+  description.textContent = profile[1];
 
-  const limit = Number($("limit").value);
-  if (file.size > limit) {
-    setStatus("File exceeds the selected input limit.");
-    e.target.value = "";
-    return;
-  }
-
-  try {
-    $("source").value = await file.text();
-    updateInputMetrics();
-    setStatus("Loaded " + file.name);
-  } catch {
-    setStatus("Could not read that file.");
-  }
-  e.target.value = "";
+  button.append(title,description);
+  button.addEventListener("click",() => selectProfile(index));
+  profileRoot.appendChild(button);
 });
 
-$("source").addEventListener("input", updateInputMetrics);
-
-$("example").addEventListener("click", () => {
-  $("source").value =
-`-- Example Luau
-local greeting = "Hello, world!"
-local count = 3
-
-local function sayMessage(message)
-    print(message, count)
-end
-
-sayMessage(greeting)`;
-  updateInputMetrics();
-  setStatus("Example loaded.");
-});
-
-$("clear").addEventListener("click", () => {
-  $("source").value = "";
-  $("output").value = "";
-  updateInputMetrics();
-  updateOutputMetrics();
-  setStatus("");
-});
-
-$("run").addEventListener("click", () => {
-  const source = $("source").value;
-  const limit = Number($("limit").value);
-
-  if (!source.trim()) {
-    setStatus("Paste some Luau code first.");
-    return;
-  }
-
-  if (source.length > limit) {
-    setStatus("Input exceeds the selected character limit.");
-    return;
-  }
-
-  try {
-    const result = obfuscate(source, getOptions());
-    $("output").value = result;
-    updateInputMetrics();
-    updateOutputMetrics();
-    setStatus("Transformation completed. Test the result before using it.");
-  } catch (err) {
-    setStatus("Error: " + err.message);
-  }
-});
-
-$("copy").addEventListener("click", async () => {
-  const value = $("output").value;
-  if (!value) return setStatus("There is no output to copy.");
-
-  try {
-    await navigator.clipboard.writeText(value);
-    setStatus("Output copied.");
-  } catch {
-    $("output").focus();
-    $("output").select();
-    setStatus(document.execCommand("copy")
-      ? "Output copied."
-      : "Select the output and copy it manually.");
-  }
-});
-
-$("download").addEventListener("click", () => {
-  const value = $("output").value;
-  if (!value) return setStatus("Generate output first.");
-
-  const url = URL.createObjectURL(
-    new Blob([value], {type:"text/plain;charset=utf-8"})
+function currentOptions() {
+  return Object.fromEntries(
+    Object.entries(controls).map(([key,element]) => [key,element.checked])
   );
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "obfuscated.luau";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  setStatus("Download started.");
+}
+
+function selectProfile(index) {
+  activeProfile = index;
+  const settings = profileList[index][2];
+
+  Object.entries(controls).forEach(([key,element]) => {
+    element.checked = settings[key] === true;
+  });
+
+  $("stringMethod").value =
+    settings.decimalStrings ? "decimal" : "char";
+
+  document.querySelectorAll(".profile").forEach(button => {
+    button.classList.toggle("active",Number(button.dataset.index) === index);
+  });
+}
+
+function setCustom() {
+  activeProfile = -1;
+  document.querySelectorAll(".profile").forEach(button => {
+    button.classList.remove("active");
+  });
+}
+
+Object.values(controls).forEach(element => {
+  element.addEventListener("change",setCustom);
 });
 
-function setStatus(text) {
-  $("status").textContent = text;
+$("stringMethod").addEventListener("change",setCustom);
+
+function byteLength(text) {
+  return new TextEncoder().encode(text).length;
 }
 
-function updateInputMetrics() {
-  $("inSize").textContent = $("source").value.length.toLocaleString();
+function formatBytes(bytes) {
+  return bytes < 1024 ? bytes + " B" : (bytes / 1024).toFixed(2) + " KB";
 }
 
-function updateOutputMetrics() {
-  const input = $("source").value.length;
-  const output = $("output").value.length;
-  $("outSize").textContent = output.toLocaleString();
-  $("ratio").textContent = input
-    ? ((output - input) / input * 100).toFixed(1) + "%"
-    : "—";
+function fingerprint(text) {
+  let hash = 0x811c9dc5;
+  for (let i=0;i<text.length;i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash,0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8,"0");
 }
 
-/*
- * Lexes source while preserving quoted strings and long-bracket strings.
- * It detects unterminated strings and long-bracket constructs.
- */
 function tokenize(source) {
   const tokens = [];
   let i = 0;
 
-  const push = (type, value) => tokens.push({type,value});
-
-  function longOpen(pos) {
-    const m = source.slice(pos).match(/^\[(=*)\[/);
-    return m ? {open:m[0], close:"]" + m[1] + "]"} : null;
+  function push(type,value) {
+    tokens.push({type,value});
   }
 
   while (i < source.length) {
     const start = i;
-    const ch = source[i];
+    const c = source[i];
+    const next = source[i+1];
 
-    if (/\s/.test(ch)) {
+    if (/\s/.test(c)) {
       i++;
       while (i < source.length && /\s/.test(source[i])) i++;
-      push("ws",source.slice(start,i));
+      push("space",source.slice(start,i));
       continue;
     }
 
-    if (source.startsWith("--",i)) {
-      i += 2;
-      const long = longOpen(i);
-
-      if (long) {
-        i += long.open.length;
-        const end = source.indexOf(long.close,i);
-        if (end < 0) throw new Error("Unclosed long-bracket comment.");
-        i = end + long.close.length;
+    if (c === "-" && next === "-") {
+      const longOpen = source.slice(i+2).match(/^\[(=*)\[/);
+      if (longOpen) {
+        const opener = "--" + longOpen[0];
+        const closer = "]" + longOpen[1] + "]";
+        const end = source.indexOf(closer,i+opener.length);
+        i = end < 0 ? source.length : end+closer.length;
       } else {
+        i += 2;
         while (i < source.length && source[i] !== "\n" && source[i] !== "\r") i++;
       }
-
       push("comment",source.slice(start,i));
       continue;
     }
 
-    if (ch === "'" || ch === '"') {
-      const quote = ch;
+    if (c === "'" || c === '"') {
+      const quote = c;
       i++;
       let closed = false;
 
       while (i < source.length) {
         if (source[i] === "\\") {
-          i += 2;
-        } else if (source[i] === quote) {
+          i = Math.min(source.length,i+2);
+          continue;
+        }
+        if (source[i] === quote) {
           i++;
           closed = true;
           break;
-        } else if (source[i] === "\n" || source[i] === "\r") {
-          throw new Error("Unexpected newline in quoted string.");
-        } else {
-          i++;
         }
+        if (source[i] === "\n" || source[i] === "\r") break;
+        i++;
       }
 
-      if (!closed) throw new Error("Unclosed quoted string.");
-      push("string",source.slice(start,i));
+      push(closed ? "string" : "raw",source.slice(start,i));
       continue;
     }
 
-    const long = ch === "[" ? longOpen(i) : null;
-    if (long) {
-      i += long.open.length;
-      const end = source.indexOf(long.close,i);
-      if (end < 0) throw new Error("Unclosed long-bracket string.");
-      i = end + long.close.length;
-      push("longstring",source.slice(start,i));
-      continue;
+    if (c === "[") {
+      const open = source.slice(i).match(/^\[(=*)\[/);
+      if (open) {
+        const closer = "]" + open[1] + "]";
+        const end = source.indexOf(closer,i+open[0].length);
+        i = end < 0 ? source.length : end+closer.length;
+        push("longstring",source.slice(start,i));
+        continue;
+      }
     }
 
-    if (/[A-Za-z_]/.test(ch)) {
+    if (/[A-Za-z_]/.test(c)) {
       i++;
       while (i < source.length && /[A-Za-z0-9_]/.test(source[i])) i++;
-      push("id",source.slice(start,i));
+      push("word",source.slice(start,i));
       continue;
     }
 
-    if (/[0-9]/.test(ch) ||
-        (ch === "." && /[0-9]/.test(source[i+1] || ""))) {
-      const match = source.slice(i).match(
-        /^(?:0[xX][0-9a-fA-F]+(?:\.[0-9a-fA-F]*)?(?:[pP][+-]?\d+)?|0[bB][01]+|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/
+    if (/[0-9]/.test(c) || (c === "." && /[0-9]/.test(next || ""))) {
+      // Consume a conservative numeric token without swallowing '..'.
+      const rest = source.slice(i);
+      const numberMatch = rest.match(
+        /^0[xX][0-9a-fA-F]+(?:\.[0-9a-fA-F]*)?(?:[pP][+-]?[0-9]+)?|^[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?|^\.[0-9]+(?:[eE][+-]?[0-9]+)?/
       );
-
-      if (match) {
-        i += match[0].length;
-        push("number",match[0]);
+      if (numberMatch) {
+        i += numberMatch[0].length;
+        push("number",source.slice(start,i));
         continue;
       }
     }
 
     const operators = [
-      "...","..=","//=","<<=",">>=","==","~=","<=",">=",
-      "::","..","//","+=","-=","*=","/=","%=","^=",
-      "<<",">>","->"
+      "...","//=","::","//","==","~=","<=",">=","..",
+      "+=","-=","*=","/=","%=","^="
     ];
-    const op = operators.find(s => source.startsWith(s,i));
+    const op = operators.find(value => source.startsWith(value,i));
 
     if (op) {
       i += op.length;
       push("symbol",op);
-    } else {
-      i++;
-      push("symbol",ch);
+      continue;
     }
+
+    i++;
+    push("symbol",c);
   }
 
   return tokens;
 }
 
-/* Decodes supported Lua/Luau quoted-string escapes. */
-function decodeString(raw) {
-  const quote = raw[0];
-  if ((quote !== "'" && quote !== '"') || raw.at(-1) !== quote) return null;
+function encodeString(token,method) {
+  if (token.type !== "string") return token.value;
 
-  const body = raw.slice(1,-1);
-  let out = "";
+  const quote = token.value[0];
+  if (token.value[token.value.length-1] !== quote) return token.value;
 
-  for (let i=0;i<body.length;i++) {
-    const ch = body[i];
+  const inner = token.value.slice(1,-1);
 
-    if (ch !== "\\") {
-      out += ch;
-      continue;
-    }
-
-    if (++i >= body.length) return null;
-    const e = body[i];
-
-    const simple = {
-      a:"\x07",b:"\b",f:"\f",n:"\n",r:"\r",
-      t:"\t",v:"\x0b","\\":"\\",'"':'"',"'":"'"
-    };
-
-    if (Object.hasOwn(simple,e)) {
-      out += simple[e];
-    } else if (e === "\n") {
-      out += "\n";
-    } else if (e === "\r") {
-      if (body[i+1] === "\n") i++;
-      out += "\n";
-    } else if (e === "z") {
-      while (i+1<body.length && /\s/.test(body[i+1])) i++;
-    } else if (/[0-9]/.test(e)) {
-      let digits=e;
-      while (digits.length<3 && /[0-9]/.test(body[i+1] || "")) digits += body[++i];
-      const n=Number(digits);
-      if (n>255) return null;
-      out += String.fromCharCode(n);
-    } else if (e==="x" && /^[0-9a-fA-F]{2}$/.test(body.slice(i+1,i+3))) {
-      out += String.fromCharCode(parseInt(body.slice(i+1,i+3),16));
-      i += 2;
-    } else {
-      return null;
-    }
+  // Avoid escape sequences and non-ASCII characters.
+  if (!/^[\x20-\x21\x23-\x26\x28-\x5B\x5D-\x7E]*$/.test(inner)) {
+    return token.value;
   }
 
-  return out;
+  if (inner.length === 0) return '""';
+
+  if (method === "decimal") {
+    return '"' + Array.from(inner)
+      .map(character => "\\" + String(character.charCodeAt(0)).padStart(3,"0"))
+      .join("") + '"';
+  }
+
+  return "string.char(" +
+    Array.from(inner).map(character => character.charCodeAt(0)).join(",") +
+    ")";
 }
 
-/*
- * Encodes supported byte strings with string.char.
- * The optional checksum detects accidental or partial changes to the
- * encoded data; it is not a cryptographic signature.
- */
-function encodeString(raw,integrity) {
-  const value=decodeString(raw);
-  if (value===null) return raw;
-
-  const bytes=[];
-  for(let i=0;i<value.length;i++){
-    const n=value.charCodeAt(i);
-    if(n>255) return raw;
-    bytes.push(n);
-  }
-
-  if(!bytes.length) return '""';
-  const encoded="string.char("+bytes.join(",")+")";
-  if(!integrity) return encoded;
-
-  let hash=7;
-  for(const byte of bytes) hash=(hash*31+byte)%2147483647;
-
-  return "(function() local s="+encoded+
-    ";local h=7;for i=1,#s do "+
-    "h=(h*31+string.byte(s,i))%2147483647 end;"+
-    "if h~="+hash+
-    " then error('String integrity check failed',0) end;return s end)()";
+function stripComments(tokens) {
+  return tokens.map(token => {
+    if (token.type !== "comment") return token;
+    const lines = token.value.match(/\r\n|\r|\n/g);
+    return {type:"space",value:lines ? lines.join("") : " "};
+  });
 }
 
-const KEYWORDS=new Set([
-  "and","break","continue","do","else","elseif","end","export",
-  "false","for","function","if","in","local","nil","not","or",
-  "repeat","return","then","true","type","typeof","until","while"
-]);
-
-/*
- * Conservative identifier replacement. It is not scope-aware and should
- * be disabled for scripts that rely on ambiguous identifier resolution.
- */
-function renameLocals(tokens,prefix) {
-  const sig=tokens.filter(t=>t.type!=="ws" && t.type!=="comment");
-  const candidates=new Set();
-
-  function add(i) {
-    const t=sig[i];
-    if(t && t.type==="id" && !KEYWORDS.has(t.value)) candidates.add(t.value);
-  }
-
-  for(let i=0;i<sig.length;i++){
-    if(sig[i].value==="local"){
-      let j=i+1;
-      if(sig[j]?.value==="function"){
-        add(j+1);
-        continue;
-      }
-
-      while(j<sig.length && sig[j].type==="id"){
-        add(j);
-        j++;
-        if(sig[j]?.value===",") j++;
-        else break;
-      }
-    }
-
-    if(sig[i].value==="function"){
-      let j=i+1;
-      while(j<sig.length && sig[j].value!=="(" &&
-            sig[j].value!=="do" && sig[j].value!=="end") j++;
-
-      if(sig[j]?.value==="("){
-        for(j++;j<sig.length && sig[j].value!==")";j++){
-          if(sig[j].type==="id" && !KEYWORDS.has(sig[j].value)) add(j);
-        }
-      }
-    }
-  }
-
-  const map=new Map();
-  let index=0;
-  for(const name of candidates) map.set(name,prefix+index++.toString(36));
-
-  // Avoid renaming properties after member-access operators.
-  let previous=null;
-  for(const t of tokens){
-    if(t.type==="id" && map.has(t.value) &&
-       (!previous || ![".",":","::"].includes(previous.value))){
-      t.value=map.get(t.value);
-    }
-    if(t.type!=="ws" && t.type!=="comment") previous=t;
-  }
+function wordLike(token) {
+  return token && ["word","number","string","longstring","raw"].includes(token.type);
 }
 
-/*
- * Optional experimental integer masking. Only ordinary decimal integers
- * in a limited range are transformed. Type annotations are not parsed,
- * so do not enable this for code that uses numeric literal types.
- */
-function maskIntegers(tokens) {
-  for(let i=0;i<tokens.length;i++){
-    const t=tokens[i];
-    if(t.type!=="number" || !/^(0|[1-9]\d*)$/.test(t.value)) continue;
+function needsSeparator(left,right) {
+  if (!left || !right) return false;
 
-    const n=Number(t.value);
-    if(!Number.isSafeInteger(n) || n<2 || n>1000000) continue;
+  if (wordLike(left) && wordLike(right)) return true;
 
-    const prev=tokens[i-1];
-    const next=tokens[i+1];
+  const pair = left.value.slice(-1) + right.value.slice(0,1);
 
-    // Avoid property access, decimals, and likely type annotations.
-    if(prev && prev.type!=="ws" && prev.value===".") continue;
-    if(next && next.type!=="ws" && next.value===".") continue;
-    if(prev && prev.type!=="ws" && prev.value===":") continue;
-
-    const a=Math.floor(n/2);
-    const b=n-a;
-    t.value="("+a+"+"+b+")";
-    t.type="transformed";
-  }
+  return [
+    "--","..","==","~=","<=",">=","//",
+    "+=","-=","*=","/=","%=","^="
+  ].includes(pair);
 }
 
-function needsSpace(a,b) {
-  if(!a || !b) return false;
-  const word=t=>t.type==="id" || t.type==="number";
+function compactTokens(tokens,preserveBlankLines) {
+  let output = "";
+  let previous = null;
+  let pendingSpace = false;
+  let pendingNewlines = 0;
 
-  if(word(a)&&word(b)) return true;
-  if(a.type==="number" && b.value[0]===".") return true;
-  if(a.value.endsWith(".") && b.value[0]===".") return true;
-
-  if((a.value==="-"&&b.value==="-") ||
-     (a.value==="/"&&(b.value==="/"||b.value==="*")) ||
-     (a.value==="="&&b.value==="=") ||
-     (a.value==="~"&&b.value==="=") ||
-     (a.value==="<"&&["=","<"].includes(b.value)) ||
-     (a.value===">"&&["=",">"].includes(b.value)) ||
-     (a.value==="."&&b.value===".") ||
-     (a.value===":"&&b.value===":")) return true;
-
-  return false;
-}
-
-function compactTokens(tokens,compact,keepLines) {
-  let out="",prev=null,pending="";
-
-  for(const t of tokens){
-    if(t.type==="ws"){
-      pending+=t.value;
-      continue;
-    }
-
-    if(t.type==="comment") continue;
-
-    if(compact){
-      if(needsSpace(prev,t)) out+=" ";
-    } else if(pending){
-      if(keepLines) {
-        const breaks=pending.match(/\r\n|\r|\n/g);
-        out+=breaks ? breaks.join("") : " ";
+  for (const token of tokens) {
+    if (token.type === "space") {
+      if (/\r|\n/.test(token.value)) {
+        const count = (token.value.match(/\r\n|\r|\n/g) || []).length;
+        pendingNewlines = Math.max(pendingNewlines,count);
       } else {
-        out+=pending;
+        pendingSpace = true;
       }
-    } else if(needsSpace(prev,t)){
-      out+=" ";
+      continue;
     }
 
-    out+=t.value;
-    prev=t;
-    pending="";
+    let separator = "";
+
+    if (output.length) {
+      if (pendingNewlines) {
+        separator = "\n".repeat(
+          preserveBlankLines ? Math.min(pendingNewlines,2) : 1
+        );
+      } else if (pendingSpace || needsSeparator(previous,token)) {
+        if (needsSeparator(previous,token)) separator = " ";
+      }
+    }
+
+    output += separator + token.value;
+    previous = token;
+    pendingSpace = false;
+    pendingNewlines = 0;
   }
 
-  return out.trim();
+  return output.trim();
 }
 
-function obfuscate(source,opts) {
-  const tokens=tokenize(source);
+function makeGuard(expanded) {
+  const lines = [
+    "-- Optional Luau runtime sanity guard",
+    "do",
+    "  local __ob_type = type",
+    "  local __ob_error = error",
+    "  if __ob_type == nil or __ob_error == nil then",
+    '    error("SOb2: required runtime functions are missing")',
+    "  end",
+    '  if __ob_type(__ob_type) ~= "function" then',
+    '    __ob_error("SOb2: invalid type function")',
+    "  end",
+    '  if __ob_type(string) ~= "table" or __ob_type(table) ~= "table" then',
+    '    __ob_error("SOb2: standard libraries unavailable")',
+    "  end",
+    '  if __ob_type(string.char) ~= "function" then',
+    '    __ob_error("SOb2: string.char unavailable")',
+    "  end",
+    '  if __ob_type(table.concat) ~= "function" then',
+    '    __ob_error("SOb2: table.concat unavailable")',
+    "  end"
+  ];
 
-  if(opts.comments){
-    for(let i=tokens.length-1;i>=0;i--){
-      if(tokens[i].type==="comment"){
-        const comment=tokens[i].value;
-        const lineBreaks=comment.match(/\r\n|\r|\n/g) || [];
-
-        if(opts.keepLines && lineBreaks.length){
-          tokens[i]={type:"ws",value:lineBreaks.join("")};
-        } else {
-          tokens.splice(i,1);
-        }
-      }
-    }
+  if (expanded) {
+    lines.push(
+      '  if __ob_type(pcall) ~= "function" then',
+      '    __ob_error("SOb2: pcall unavailable")',
+      "  end",
+      '  if __ob_type(tostring) ~= "function" then',
+      '    __ob_error("SOb2: tostring unavailable")',
+      "  end",
+      '  if __ob_type(tonumber) ~= "function" then',
+      '    __ob_error("SOb2: tonumber unavailable")',
+      "  end",
+      '  if __ob_type(math) ~= "table" or __ob_type(math.floor) ~= "function" then',
+      '    __ob_error("SOb2: math.floor unavailable")',
+      "  end"
+    );
   }
 
-  if(opts.rename){
-    const prefix=opts.prefix.replace(/[^A-Za-z0-9_]/g,"_") || "_v";
-    renameLocals(tokens,prefix);
-  }
-
-  if(opts.strings){
-    for(const t of tokens){
-      if(t.type==="string"){
-        t.value=encodeString(t.value,opts.integrity);
-        t.type="transformed";
-      }
-    }
-  }
-
-  if(opts.numbers) maskIntegers(tokens);
-
-  return compactTokens(tokens,opts.compact,opts.keepLines);
+  lines.push("end","");
+  return lines.join("\n");
 }
 
-updateInputMetrics();
-updateOutputMetrics();
+function transform(source) {
+  if (byteLength(source) > 5*1024*1024) {
+    throw new Error("Input exceeds the 5 MiB limit.");
+  }
+
+  const opts = currentOptions();
+
+  if (opts.normalizeLines) {
+    source = source.replace(/\r\n?/g,"\n");
+  }
+
+  let tokens = tokenize(source);
+
+  if (opts.removeComments) tokens = stripComments(tokens);
+
+  if (opts.encodeStrings || opts.decimalStrings) {
+    const method = opts.decimalStrings || $("stringMethod").value === "decimal"
+      ? "decimal"
+      : "char";
+
+    tokens = tokens.map(token => {
+      if (token.type !== "string") return token;
+      return {type:"raw",value:encodeString(token,method)};
+    });
+  }
+
+  let payload = opts.compact
+    ? compactTokens(tokens,opts.preserveBlankLines)
+    : tokens.map(token => token.value).join("");
+
+  const hash = fingerprint(payload);
+
+  let output = payload;
+
+  if (opts.guard) {
+    output = makeGuard(opts.expandedGuard) + output;
+  }
+
+  if (opts.metadata) {
+    output = "-- SOb2 fingerprint: " + hash +
+      "\n-- Informational only; not a runtime integrity verification.\n" + output;
+  }
+
+  if (opts.banner) {
+    const name = activeProfile < 0 ? "Custom" : profileList[activeProfile][0];
+    output = "-- Generated by Simple Obfuscator 2 (" + name + ")\n" + output;
+  }
+
+  return {output,hash};
+}
+
+function status(message,isError=false) {
+  $("status").textContent = message;
+  $("status").style.color = isError ? "var(--bad)" : "var(--good)";
+}
+
+function updateStats(input,output,hash) {
+  const before = byteLength(input);
+  const after = byteLength(output);
+  $("inSize").textContent = formatBytes(before);
+  $("outSize").textContent = formatBytes(after);
+  $("change").textContent = before
+    ? ((after-before)>0?"+":"") + (((after-before)/before)*100).toFixed(1) + "%"
+    : "—";
+  $("hash").textContent = hash || "—";
+}
+
+$("run").addEventListener("click",() => {
+  const source = $("source").value;
+
+  if (!source.trim()) {
+    status("Enter or import Luau source first.",true);
+    return;
+  }
+
+  try {
+    const result = transform(source);
+    lastOutput = result.output;
+    $("output").value = result.output;
+    $("copy").disabled = false;
+    $("download").disabled = false;
+    updateStats(source,result.output,result.hash);
+    status("Finished. Test the output in your target Luau runtime.");
+  } catch (error) {
+    status(error instanceof Error ? error.message : "Transformation failed.",true);
+  }
+});
+
+$("copy").addEventListener("click",async () => {
+  try {
+    await navigator.clipboard.writeText(lastOutput);
+    status("Output copied.");
+  } catch {
+    $("output").focus();
+    $("output").select();
+    status("Clipboard access failed. Select the output and copy it manually.",true);
+  }
+});
+
+$("download").addEventListener("click",() => {
+  if (!lastOutput) return;
+  const url = URL.createObjectURL(
+    new Blob([lastOutput],{type:"text/plain;charset=utf-8"})
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "obfuscated.luau";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+  status("Download started.");
+});
+
+$("import").addEventListener("click",() => $("file").click());
+
+$("file").addEventListener("change",async event => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  if (file.size > 5*1024*1024) {
+    status("File exceeds the 5 MiB limit.",true);
+    event.target.value = "";
+    return;
+  }
+
+  try {
+    $("source").value = await file.text();
+    updateStats($("source").value,"","");
+    status("File imported.");
+  } catch {
+    status("Unable to read file.",true);
+  }
+
+  event.target.value = "";
+});
+
+$("example").addEventListener("click",() => {
+  $("source").value =
+    'local message = "Hello from Simple Obfuscator 2!"\n' +
+    'local count = 3\n' +
+    'for i = 1, count do\n' +
+    '    print(message, i)\n' +
+    'end\n';
+
+  updateStats($("source").value,"","");
+  status("Example loaded.");
+});
+
+$("clear").addEventListener("click",() => {
+  $("source").value = "";
+  $("output").value = "";
+  lastOutput = "";
+  $("copy").disabled = true;
+  $("download").disabled = true;
+  updateStats("","","");
+  status("Cleared.");
+});
+
+function downloadText(filename,text,type) {
+  const url = URL.createObjectURL(new Blob([text],{type}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+
+$("exportSettings").addEventListener("click",() => {
+  const settings = {
+    version:2,
+    profile:activeProfile,
+    options:currentOptions(),
+    stringMethod:$("stringMethod").value
+  };
+  downloadText("sob2-settings.json",JSON.stringify(settings,null,2),"application/json");
+  status("Settings exported.");
+});
+
+$("importSettings").addEventListener("click",() => $("settingsFile").click());
+
+$("settingsFile").addEventListener("change",async event => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data.options || typeof data.options !== "object") {
+      throw new Error("Invalid settings file.");
+    }
+
+    Object.entries(controls).forEach(([key,element]) => {
+      element.checked = data.options[key] === true;
+    });
+
+    $("stringMethod").value =
+      data.stringMethod === "decimal" ? "decimal" : "char";
+
+    const validProfile = Number.isInteger(data.profile) &&
+      data.profile >= 0 && data.profile < profileList.length;
+
+    if (validProfile) {
+      activeProfile = data.profile;
+      document.querySelectorAll(".profile").forEach(button => {
+        button.classList.toggle("active",Number(button.dataset.index) === activeProfile);
+      });
+
+      // Keep imported option values even if they differ from the saved profile preset.
+      activeProfile = -1;
+      document.querySelectorAll(".profile").forEach(button => button.classList.remove("active"));
+    } else {
+      setCustom();
+    }
+
+    status("Settings imported.");
+  } catch (error) {
+    status(error instanceof Error ? error.message : "Invalid settings file.",true);
+  }
+
+  event.target.value = "";
+});
+
+selectProfile(0);
+updateStats("","","");
 </script>
 </body>
 </html>
