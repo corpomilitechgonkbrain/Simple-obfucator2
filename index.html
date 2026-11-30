@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d14">
+  <title>Obscura | Luau Obfuscator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d14; --panel: #121622; --panel2: #0e111a;
+      --line: #262d3d; --text: #edf0fa; --muted: #98a1b7;
+      --purple: #8b5cf6; --purple2: #6d45d8; --green: #86efac;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background:
+        radial-gradient(ellipse at 20% 0%, #241849 0, transparent 35%),
+        radial-gradient(ellipse at 100% 30%, #102b3a 0, transparent 30%), var(--bg);
+      color: var(--text); font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    header { max-width: 1180px; margin: auto; padding: 28px 22px 16px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.3px; font-size:21px; }
+    .logo { width:40px; height:40px; display:grid; place-items:center; border-radius:12px; background:linear-gradient(140deg,#a78bfa,#6d28d9); box-shadow:0 8px 30px #6d28d944; font-size:22px; }
+    .pill { color:#c4b5fd; background:#8b5cf61b; border:1px solid #8b5cf644; border-radius:999px; padding:6px 10px; font-size:12px; font-weight:700; }
+    main { max-width:1180px; margin:auto; padding:16px 22px 48px; }
+    .intro { margin:14px 0 24px; }
+    h1 { font-size:clamp(28px,4vw,42px); letter-spacing:-1.2px; line-height:1.1; margin:0 0 12px; }
+    .accent { color:#b9a1ff; }
+    .intro p { color:var(--muted); max-width:700px; margin:0; }
+    .workspace { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .panel { background:linear-gradient(180deg,#151a28,#10141e); border:1px solid var(--line); border-radius:16px; overflow:hidden; min-width:0; box-shadow:0 16px 50px #0002; }
+    .panel-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 16px; border-bottom:1px solid var(--line); background:#ffffff03; }
+    .panel-title { font-weight:750; }
+    .sub { color:var(--muted); font-size:12px; margin-top:2px; }
+    .tag { font-size:11px; color:#a8b0c4; border:1px solid #343b4d; border-radius:6px; padding:4px 7px; }
+    textarea, pre { display:block; width:100%; min-height:340px; margin:0; padding:18px; border:0; outline:0; resize:vertical; background:var(--panel2); color:#dbe5ff; font:13px/1.75 ui-monospace,SFMono-Regular,Consolas,monospace; tab-size:2; white-space:pre; overflow:auto; }
+    textarea:focus { box-shadow:inset 0 0 0 1px #8b5cf655; }
+    pre { min-height:340px; overflow:auto; overflow-wrap:anywhere; white-space:pre-wrap; word-break:break-word; }
+    .placeholder { color:#626d85; }
+    .controls { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:14px 16px; border-top:1px solid var(--line); }
+    button { border:1px solid #363d50; background:#202638; color:var(--text); border-radius:9px; padding:10px 14px; font-weight:700; font-size:13px; cursor:pointer; transition:transform .15s,background .15s; }
+    button:hover { background:#2a3248; } button:active { transform:scale(.98); }
+    button.primary { border-color:transparent; background:linear-gradient(135deg,var(--purple),var(--purple2)); box-shadow:0 6px 20px #6d28d933; }
+    button.primary:hover { filter:brightness(1.1); }
+    button:focus-visible { outline:2px solid #c4b5fd; outline-offset:3px; }
+    .options { display:flex; gap:16px; flex-wrap:wrap; padding:12px 16px; border-top:1px solid var(--line); color:#c0c7d8; font-size:13px; }
+    label { display:flex; gap:8px; align-items:center; cursor:pointer; }
+    input[type=checkbox] { accent-color:var(--purple); }
+    .status { color:var(--muted); font-size:12px; margin-left:auto; }
+    .notice { margin-top:16px; border:1px solid #353049; background:#171426; border-radius:12px; padding:13px 15px; color:#c6bfdc; font-size:12px; }
+    .notice strong { color:#e5dcff; }
+    footer { max-width:1180px; margin:auto; padding:0 22px 28px; color:#717b91; font-size:12px; }
+    @media(max-width:780px) { .workspace { grid-template-columns:1fr; } textarea,pre { min-height:260px; } header { padding-top:20px; } .status { width:100%; margin-left:0; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><div class="logo" aria-hidden="true">◈</div><span>OBSCURA</span></div>
+    <span class="pill">LUAU TOOLKIT · BETA</span>
+  </header>
+  <main>
+    <section class="intro">
+      <h1>Keep your code <span class="accent">obscured.</span></h1>
+      <p>A simple browser-based Luau source transformer for Roblox scripts you own. Paste your code, choose transformations, and export the result.</p>
+    </section>
+
+    <section class="workspace" aria-label="Obfuscator workspace">
+      <article class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title">Input source</div><div class="sub">Paste your Luau code below</div></div>
+          <span class="tag">.lua / .luau</span>
+        </div>
+        <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Input Luau source" placeholder="-- Paste your Luau script here&#10;local message = &quot;Hello, Roblox!&quot;&#10;print(message)"></textarea>
+        <div class="options">
+          <label><input id="stripComments" type="checkbox" checked> Remove comments</label>
+          <label><input id="compact" type="checkbox" checked> Compact whitespace</label>
+        </div>
+        <div class="controls">
+          <button class="primary" id="run">Obfuscate source ↗</button>
+          <button id="clear">Clear</button>
+          <span class="status" id="inputStatus">0 characters</span>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div><div class="panel-title">Transformed output</div><div class="sub">Review before using in Studio</div></div>
+          <span class="tag">OUTPUT</span>
+        </div>
+        <pre id="output" aria-label="Transformed Luau output"><span class="placeholder">Your transformed code will appear here…</span></pre>
+        <div class="controls">
+          <button id="copy">Copy output</button>
+          <button id="download">Download .luau</button>
+          <span class="status" id="outputStatus">Ready</span>
+        </div>
+      </article>
+    </section>
+
+    <div class="notice"><strong>Important:</strong> This is a lightweight source transformer, not a secure commercial obfuscation engine. It does not rename variables or guarantee that code remains valid in every case. Test the result in Roblox Studio and keep a backup of your original script. Do not use it to conceal malicious code or code you do not have permission to modify.</div>
+  </main>
+  <footer>Obscura · Runs in your browser · Your source is not uploaded by this page</footer>
+
+<script>
+(() => {
+  const source = document.getElementById('source');
+  const output = document.getElementById('output');
+  const inputStatus = document.getElementById('inputStatus');
+  const outputStatus = document.getElementById('outputStatus');
+  let result = '';
+
+  function updateInputCount() {
+    inputStatus.textContent = `${source.value.length.toLocaleString()} characters`;
+  }
+
+  // Scanner preserves quoted strings and long-bracket strings/comments.
+  // It deliberately avoids parsing or rewriting Luau syntax beyond whitespace/comments.
+  function transformLuau(code, removeComments, compact) {
+    let out = '';
+    let i = 0;
+    let pendingSpace = false;
+
+    const longBracketOpen = (pos) => {
+      const m = code.slice(pos).match(/^\[(=*)\[/);
+      return m ? { token: m[0], close: ']' + m[1] + ']' } : null;
+    };
+
+    const emitSpace = () => {
+      if (pendingSpace && out && !/\s$/.test(out)) out += ' ';
+      pendingSpace = false;
+    };
+
+    while (i < code.length) {
+      const ch = code[i];
+      const next = code[i + 1];
+
+      if (ch === "'" || ch === '"') {
+        emitSpace();
+        const quote = ch;
+        let token = ch;
+        i++;
+        while (i < code.length) {
+          const c = code[i++];
+          token += c;
+          if (c === '\\' && i < code.length) token += code[i++];
+          else if (c === quote) break;
+        }
+        out += token;
+        continue;
+      }
+
+      if (ch === '[') {
+        const lb = longBracketOpen(i);
+        if (lb) {
+          emitSpace();
+          const start = i;
+          i += lb.token.length;
+          const end = code.indexOf(lb.close, i);
+          if (end === -1) { out += code.slice(start); break; }
+          i = end + lb.close.length;
+          out += code.slice(start, i);
+          continue;
+        }
+      }
+
+      if (ch === '-' && next === '-') {
+        const lb = longBracketOpen(i + 2);
+        if (lb) {
+          const start = i;
+          const bodyStart = i + 2 + lb.token.length;
+          const end = code.indexOf(lb.close, bodyStart);
+          i = end === -1 ? code.length : end + lb.close.length;
+          if (!removeComments) { emitSpace(); out += code.slice(start, i); }
+          else pendingSpace = true;
+          continue;
+        }
+        const start = i;
+        while (i < code.length && code[i] !== '\n' && code[i] !== '\r') i++;
+        if (!removeComments) { emitSpace(); out += code.slice(start, i); }
+        else pendingSpace = true;
+        continue;
+      }
+
+      if (/\s/.test(ch)) {
+        if (!compact) out += ch;
+        else pendingSpace = true;
+        i++;
+        continue;
+      }
+
+      emitSpace();
+      out += ch;
+      i++;
+    }
+
+    return compact ? out.trim() : out;
+  }
+
+  document.getElementById('run').addEventListener('click', () => {
+    const code = source.value;
+    if (!code.trim()) {
+      output.textContent = 'Paste a Luau script first.';
+      result = '';
+      outputStatus.textContent = 'No input';
+      return;
+    }
+    try {
+      result = transformLuau(
+        code,
+        document.getElementById('stripComments').checked,
+        document.getElementById('compact').checked
+      );
+      output.textContent = result;
+      outputStatus.textContent = `${result.length.toLocaleString()} characters · transformed`;
+    } catch (error) {
+      output.textContent = 'Could not transform this source. Check the input and try again.';
+      result = '';
+      outputStatus.textContent = 'Error';
+    }
+  });
+
+  source.addEventListener('input', updateInputCount);
+
+  document.getElementById('clear').addEventListener('click', () => {
+    source.value = '';
+    result = '';
+    output.textContent = 'Your transformed code will appear here…';
+    output.className = 'placeholder';
+    outputStatus.textContent = 'Ready';
+    updateInputCount();
+    source.focus();
+  });
+
+  document.getElementById('copy').addEventListener('click', async () => {
+    if (!result) { outputStatus.textContent = 'Nothing to copy'; return; }
+    try {
+      await navigator.clipboard.writeText(result);
+      outputStatus.textContent = 'Copied to clipboard';
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = result;
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      outputStatus.textContent = ok ? 'Copied to clipboard' : 'Copy unavailable';
+    }
+  });
+
+  document.getElementById('download').addEventListener('click', () => {
+    if (!result) { outputStatus.textContent = 'Nothing to download'; return; }
+    const blob = new Blob([result], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'obscura-output.luau';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    outputStatus.textContent = 'Download started';
+  });
+
+  updateInputCount();
+})();
+</script>
+</body>
+</html>
