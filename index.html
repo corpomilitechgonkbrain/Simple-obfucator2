@@ -1,5 +1,206 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simple Obfuscator 2 — Code + Preview</title><style>
-*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#171717;color:#eee}.head{padding:12px 16px;background:#292929;border-bottom:1px solid #555;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.head b{font-size:16px}.head span{color:#bbb}.tools{margin-left:auto;display:flex;gap:8px}button{background:#444;color:#fff;border:1px solid #777;padding:7px 11px;cursor:pointer}button.active{background:#8b2c2c}.layout{display:grid;grid-template-columns:minmax(300px,1fr) minmax(300px,1fr);height:calc(100vh - 55px)}.pane{min-width:0;display:flex;flex-direction:column;border-right:1px solid #555}.tabs{display:flex;background:#222;border-bottom:1px solid #555}.tabs button{border:0;border-right:1px solid #555}.tabs button.active{background:#555}.caption{padding:7px 10px;color:#bbb;background:#202020;border-bottom:1px solid #444}.editor{flex:1;width:100%;resize:none;border:0;outline:0;background:#101010;color:#e5e5e5;padding:12px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:2}.frame{width:100%;height:100%;border:0;background:white}.hidden{display:none!important}.note{font-size:12px;color:#bbb}@media(max-width:800px){.layout{grid-template-columns:1fr;height:auto}.pane{height:70vh}.tools{margin-left:0}}
-</style></head><body><header class="head"><b>Simple Obfuscator 2 — Code / Preview</b><span>Local workspace · edit code and refresh preview</span><div class="tools"><button id="refresh">Refresh preview</button><button id="reset">Reset files</button></div></header><main class="layout"><section class="pane"><div class="tabs" id="tabs"></div><div class="caption" id="fileCaption">index.html <span class="note">(editable)</span></div><textarea class="editor" id="editor" spellcheck="false"></textarea></section><section class="pane"><div class="caption">LIVE WEBSITE PREVIEW <span class="note">(scripts run only inside this preview)</span></div><iframe class="frame" id="preview" sandbox="allow-scripts allow-forms allow-downloads"></iframe></section></main><script>
-const original={"index.html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Prometheus Fork??? - Simple Obfuscator 2 CE v2</title>\n<link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n<div class=\"top\">SIMPLE OBFUSCATOR 2 COMMUNITY EDITION v2 <span>totally professional (not)</span></div>\n<div class=\"marquee\">WELCOME TO THE OBFUSCATOR \u2022 PASTE SCRIPT \u2022 CLICK BUTTON \u2022 HOPE IT WORKS \u2022 WELCOME TO THE OBFUSCATOR \u2022</div>\n<div class=\"layout\">\n  <aside class=\"side\">\n    <div class=\"logo\">PROMETHEUS<br><small>community fork concept</small></div>\n    <div class=\"sidehead\">MENU STUFF</div>\n    <button class=\"nav active\" data-tab=\"obfuscate\">[1] Obfuscator</button>\n    <button class=\"nav\" data-tab=\"profiles\">[2] Profiles</button>\n    <button class=\"nav\" data-tab=\"about\">[3] About / warnings</button>\n    <hr>\n    <div class=\"tiny\">STATUS: <b id=\"sideStatus\">IDLE</b></div>\n    <div class=\"tiny\">BUILD: CE-V2-DEV</div>\n    <div class=\"tiny\">SERVER: N/A (static site)</div>\n  </aside>\n  <main>\n    <div class=\"crumb\">Home &gt; Tools &gt; Obfuscator &gt; <b>main page</b></div>\n    <section id=\"tab-obfuscate\" class=\"page\">\n      <h1>Luau Obfuscator <span class=\"blink\">NEW!!</span></h1>\n      <p class=\"subtitle\">An intentionally rough UI for a community edition. Not affiliated with Prometheus or WeAreDevs.</p>\n      <div class=\"warning\">!!! WARNING !!! THIS TOOL IS A WORK IN PROGRESS. BACK UP YOUR SCRIPT BEFORE USING IT. !!!</div>\n      <div class=\"box\">\n        <h2>INPUT SCRIPT HERE</h2>\n        <textarea id=\"source\" spellcheck=\"false\" placeholder=\"-- paste your own Luau script here\"></textarea>\n        <div class=\"row\">\n          <button id=\"example\">Load example script</button>\n          <button id=\"clear\">Clear input/output</button>\n          <label class=\"filebtn\">Load .lua/.luau <input id=\"file\" type=\"file\" accept=\".lua,.luau,.txt\"></label>\n        </div>\n      </div>\n      <div class=\"box\">\n        <h2>SETTINGS (tick stuff)</h2>\n        <div class=\"settings\">\n          <label><input type=\"checkbox\" data-opt=\"strings\" checked> String encoding <small>string.char transform</small></label>\n          <label><input type=\"checkbox\" data-opt=\"comments\" checked> Remove comments <small>preserve string contents</small></label>\n          <label><input type=\"checkbox\" data-opt=\"compact\"> Compact output <small>experimental whitespace pass</small></label>\n          <label><input type=\"checkbox\" data-opt=\"rename\"> Rename locals <small>limited conservative pass</small></label>\n          <label><input type=\"checkbox\" data-opt=\"guard\"> Runtime sanity check <small>not anti-tamper security</small></label>\n          <label><input type=\"checkbox\" data-opt=\"banner\"> Add banner <small>metadata comment</small></label>\n        </div>\n        <div class=\"row\">\n          <label>Preset:\n            <select id=\"profile\">\n              <option value=\"custom\">-- choose one --</option>\n              <option value=\"light\">Light-ish</option>\n              <option value=\"default\">Default-ish</option>\n              <option value=\"strong\">Strong-ish</option>\n              <option value=\"strings\">String soup</option>\n              <option value=\"maximum\">MAXIMUM BUTTON</option>\n            </select>\n          </label>\n          <button id=\"apply\">Apply preset</button>\n          <button id=\"run\" class=\"big\">OBFUSCATE NOW &gt;&gt;</button>\n        </div>\n      </div>\n      <div class=\"box\">\n        <h2>OUTPUT SCRIPT (maybe works)</h2>\n        <textarea id=\"output\" readonly spellcheck=\"false\" placeholder=\"Output appears here after you click OBFUSCATE NOW\"></textarea>\n        <div class=\"row\">\n          <button id=\"copy\">Copy output</button>\n          <button id=\"download\">Download .luau</button>\n          <span id=\"status\">Ready. Waiting for input...</span>\n        </div>\n      </div>\n      <div class=\"stats\">\n        <div>INPUT BYTES: <b id=\"before\">0</b></div>\n        <div>OUTPUT BYTES: <b id=\"after\">0</b></div>\n        <div>SIZE CHANGE: <b id=\"change\">N/A</b></div>\n      </div>\n    </section>\n    <section id=\"tab-profiles\" class=\"page hidden\">\n      <h1>PROFILES ZONE</h1>\n      <p>Presets only toggle transformation passes. They do not magically provide commercial-grade protection.</p>\n      <table><tr><th>Name</th><th>What it does</th></tr>\n      <tr><td>Light-ish</td><td>Comment removal only.</td></tr>\n      <tr><td>Default-ish</td><td>Strings and comment removal.</td></tr>\n      <tr><td>Strong-ish</td><td>Strings, comments, compact and conservative rename.</td></tr>\n      <tr><td>String soup</td><td>String encoding focus.</td></tr>\n      <tr><td>MAXIMUM BUTTON</td><td>Turns on all available passes. May be less compatible.</td></tr></table>\n      <p class=\"warning\">There is no \"AI-proof\" obfuscation. Test the result.</p>\n    </section>\n    <section id=\"tab-about\" class=\"page hidden\">\n      <h1>ABOUT / DISCLAIMERS</h1>\n      <div class=\"box\"><p>This is a standalone browser-based community project. The intentionally clunky UI is a design choice.</p>\n      <p><b>Important:</b> this repository is not an actual fork of Prometheus unless you import and modify the real upstream source under its license. This implementation is an independent Prometheus-inspired project.</p>\n      <p>The built-in transforms are small, heuristic passes and do not use a complete Luau parser yet. Renaming and compacting can change program behavior. No licensing backend is included.</p></div>\n    </section>\n    <footer>Simple Obfuscator 2 CE v2 // made messy on purpose // github pages compatible</footer>\n  </main>\n</div>\n<script src=\"app.js\"></script>\n</body>\n</html>", "style.css": "/* The intentionally awkward UI is deliberate: clashing colors, dense panels and old-school controls. */\n*{box-sizing:border-box}\nbody{margin:0;background:#c7c7c7;color:#161616;font:13px Verdana,Arial,sans-serif}\n.top{background:#181818;color:#fff;padding:10px 14px;font-weight:bold;border-bottom:4px solid #ff7a00}\n.top span{color:#ff7a00;float:right;font-weight:normal}\n.marquee{background:#ffff00;color:#b00000;font-weight:bold;padding:5px;white-space:nowrap;overflow:hidden;border-bottom:2px dashed red}\n.layout{display:grid;grid-template-columns:205px minmax(0,1fr);max-width:1450px;margin:0 auto;min-height:90vh}\n.side{background:#252b39;color:#fff;padding:12px;border-right:5px ridge #777}\n.logo{font-family:Impact,'Arial Black',sans-serif;font-size:24px;color:#ff7a00;line-height:1.05;margin:5px 0 25px;text-shadow:2px 2px #000}\n.logo small{font:10px Verdana;color:#ddd}\n.sidehead{background:#ff7a00;color:#111;font-weight:bold;padding:5px;margin-bottom:6px}\n.nav{display:block;width:100%;text-align:left;margin:4px 0;background:#ddd;color:#111;border:2px outset white;border-radius:0;padding:8px}\n.nav.active{background:#ff7a00;font-weight:bold}.side hr{border:0;border-top:2px dotted #aaa;margin:18px 0}\n.tiny{font-size:10px;color:#bbb;margin:8px 0}.tiny b{color:#00ff78}\nmain{padding:12px;min-width:0;background:#e1e1e1}\n.crumb{background:#fff;border:1px solid #888;padding:6px;margin-bottom:12px;font-size:11px}\nh1{font: bold 27px 'Arial Black',Impact,sans-serif;color:#0b248b;text-decoration:underline;margin:9px 0}\nh2{font-size:15px;margin:0 0 10px;background:#b9c9ff;padding:6px;border:1px solid #586aa0}\n.subtitle{margin:0 0 12px}.blink{font-size:12px;background:#ff0;color:red;border:1px solid red;padding:3px;vertical-align:middle}\n.warning{background:#ffed00;border:3px dashed red;color:#b00000;font-weight:bold;padding:9px;margin:10px 0}\n.box{border:3px ridge #aaa;background:#f7f7f7;padding:10px;margin:10px 0;box-shadow:3px 3px #888}\ntextarea{width:100%;height:210px;resize:vertical;border:2px inset #aaa;background:#101010;color:#66ff91;padding:9px;font:12px/1.45 Consolas,monospace}\n#output{background:#090909;color:#f4d66b}\n.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px}\nbutton,.filebtn,select{font:12px Verdana;background:#ddd;color:#111;border:2px outset white;border-radius:0;padding:7px;cursor:pointer}\nbutton:hover,.filebtn:hover{background:#ffdb8a}button:active{border-style:inset}\nbutton.big{background:#ff7a00;color:#111;font-weight:bold;padding:10px;border:3px outset #ffd3a6}\n.filebtn input{max-width:140px;font-size:10px}\n.settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}\n.settings label{display:block;background:#fff;border:1px solid #888;padding:8px;min-width:0}\n.settings small{display:block;color:#555;font-size:10px;margin-left:22px}\ninput[type=checkbox]{accent-color:#f70}\n#status{font-size:11px;color:#a00000;font-weight:bold;overflow-wrap:anywhere}\n.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}\n.stats div{padding:9px;background:#d0d0ff;border:2px outset white}\n.stats b{color:#b00000}\ntable{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid #666;padding:8px;text-align:left}th{background:#333;color:#fff}\n.hidden{display:none!important}footer{margin-top:24px;border-top:2px dotted #555;padding:10px 0;color:#555;font-size:10px}\n@media(max-width:760px){.layout{grid-template-columns:1fr}.side{border-right:0;border-bottom:5px ridge #777}.logo{margin-bottom:10px}.settings{grid-template-columns:repeat(2,minmax(0,1fr))}.top span{float:none;display:block;margin-top:4px}.stats{grid-template-columns:1fr}}\n@media(max-width:420px){.settings{grid-template-columns:1fr}main{padding:7px}h1{font-size:22px}}\n", "app.js": "\"use strict\";\n/*\n * Simple Obfuscator 2 CE v2 \u2014 small independent browser-only prototype.\n * No full Luau parser is bundled in this edition. The tokenizer is deliberately\n * conservative; avoid rename/compact passes on complex code until parser-backed\n * scope analysis is integrated.\n */\nconst $ = id => document.getElementById(id);\nconst fields = [...document.querySelectorAll(\"[data-opt]\")];\nconst presets = {\n  light:{strings:false,comments:true,compact:false,rename:false,guard:false,banner:false},\n  default:{strings:true,comments:true,compact:false,rename:false,guard:false,banner:false},\n  strong:{strings:true,comments:true,compact:true,rename:true,guard:false,banner:true},\n  strings:{strings:true,comments:false,compact:false,rename:false,guard:false,banner:false},\n  maximum:{strings:true,comments:true,compact:true,rename:true,guard:true,banner:true}\n};\nconst options = () => Object.fromEntries(fields.map(x=>[x.dataset.opt,x.checked]));\nfunction status(msg,bad=false){$(\"status\").textContent=msg;$(\"sideStatus\").textContent=bad?\"ERROR\":\"READY\";$(\"status\").style.color=bad?\"#b00000\":\"#08752d\";}\nfunction tokenize(src,stripComments){\n  const out=[];let i=0;\n  function longOpen(pos){const m=src.slice(pos).match(/^\\[(=*)\\[/);return m?{open:m[0],close:\"]\"+m[1]+\"]\"}:null;}\n  while(i<src.length){\n    let start=i,c=src[i],n=src[i+1];\n    if(/\\s/.test(c)){i++;while(i<src.length&&/\\s/.test(src[i]))i++;out.push({t:\"ws\",v:src.slice(start,i)});continue;}\n    if(c===\"-\"&&n===\"-\"){\n      const lb=longOpen(i+2);\n      if(lb){i+=2+lb.open.length;let end=src.indexOf(lb.close,i);i=end<0?src.length:end+lb.close.length;}\n      else{i+=2;while(i<src.length&&src[i]!==\"\\n\"&&src[i]!==\"\\r\")i++;}\n      if(!stripComments)out.push({t:\"comment\",v:src.slice(start,i)});continue;\n    }\n    if(c===\"'\"||c==='\"'){i++;while(i<src.length){if(src[i]===\"\\\\\"){i+=2;continue;}if(src[i++]===c)break;}out.push({t:\"string\",v:src.slice(start,Math.min(i,src.length)),q:c});continue;}\n    const lb=longOpen(i);if(lb){i+=lb.open.length;let end=src.indexOf(lb.close,i);i=end<0?src.length:end+lb.close.length;out.push({t:\"longstring\",v:src.slice(start,i)});continue;}\n    if(/[A-Za-z_]/.test(c)){i++;while(i<src.length&&/[A-Za-z0-9_]/.test(src[i]))i++;out.push({t:\"word\",v:src.slice(start,i)});continue;}\n    if(/[0-9]/.test(c)){i++;while(i<src.length&&/[A-Za-z0-9_.]/.test(src[i]))i++;out.push({t:\"number\",v:src.slice(start,i)});continue;}\n    const ops=[\"...\", \"..\", \"==\",\"~=\",\"<=\",\">=\",\"::\",\"//\",\"+=\",\"-=\",\"*=\",\"/=\",\"%=\",\"^=\"];\n    const op=ops.find(x=>src.startsWith(x,i));i+=op?op.length:1;out.push({t:\"symbol\",v:src.slice(start,i)});\n  }return out;\n}\nfunction encodeString(t){\n  if(t.t!==\"string\"||t.v.length<2||t.v[t.v.length-1]!==t.q)return t.v;\n  const s=t.v.slice(1,-1);\n  // Skip escapes, Unicode, control chars and empty strings.\n  if(!/^[\\x20-\\x21\\x23-\\x26\\x28-\\x5B\\x5D-\\x7E]*$/.test(s)||!s.length)return t.v;\n  return \"string.char(\"+[...s].map(c=>c.charCodeAt(0)).join(\",\")+\")\";\n}\nfunction renameLocals(tokens){\n  // Safety-first prototype: only rename a local if its entire lexical use set\n  // can be conservatively identified. Complex declarations/functions are skipped.\n  // This is not a substitute for AST scope analysis.\n  const reserved=new Set((\"and break do else elseif end false for function if in local nil not or repeat return then true until while continue type export\").split(\" \"));\n  const map=new Map(),used=new Set(tokens.filter(t=>t.t===\"word\").map(t=>t.v));let k=0;\n  for(let i=0;i<tokens.length-1;i++){\n    if(tokens[i].t!==\"word\"||tokens[i].v!==\"local\")continue;\n    let j=i+1;if(tokens[j]?.t!==\"word\"||reserved.has(tokens[j].v))continue;\n    // Avoid declarations near function, type annotations, or multi-local lists.\n    const name=tokens[j].v, before=tokens[i-1]?.v, after=tokens[j+1]?.v;\n    if(before===\".\"||after===\":\"||after===\",\"||after===\"=\"&&tokens[j+2]?.v===\"function\")continue;\n    if(map.has(name))continue;\n    let candidate;do{candidate=\"_l\"+(k++).toString(36)}while(used.has(candidate));\n    used.add(candidate);map.set(name,candidate);\n  }\n  // Global text replacement is deliberately not enabled: doing so would\n  // rename shadowed locals and globals with the same spelling.\n  // Return tokens unchanged until a parser-backed scope map is supplied.\n  return tokens;\n}\nfunction compactTokens(tokens){\n  const ts=tokens.filter(t=>t.t!==\"ws\");let out=\"\",prev=null;\n  for(const t of ts){\n    if(prev){\n      const a=prev.v.slice(-1),b=t.v[0],word=t=>[\"word\",\"number\"].includes(t.t);\n      const pair=a+b;\n      const separator=word(prev)&&word(t)||(prev.t===\"number\"&&/[.A-Za-z_]/.test(b||\"\"))||\n        (a===\"-\"&&b===\"-\")||[\"==\",\"~=\",\"<=\",\">=\",\"..\",\"//\",\"::\",\"+=\",\"-=\",\"*=\",\"/=\",\"%=\",\"^=\"].some(x=>x.includes(pair));\n      if(separator)out+=\" \";\n    }\n    out+=t.v;prev=t;\n  }return out;\n}\nfunction transform(source,o){\n  let tokens=tokenize(source.replace(/\\r\\n?/g,\"\\n\"),o.comments);\n  if(o.strings)tokens=tokens.map(t=>t.t===\"string\"?{...t,v:encodeString(t)}:t);\n  if(o.rename)tokens=renameLocals(tokens);\n  let out=o.compact?compactTokens(tokens):tokens.map(t=>t.v).join(\"\");\n  if(o.guard)out=\"do\\n  local __s2_type = type\\n  if __s2_type == nil then return end\\nend\\n\"+out;\n  if(o.banner)out=\"-- Simple Obfuscator 2 Community Edition v2\\n\"+out;\n  return out;\n}\nfunction stats(){\n  const a=$(\"source\").value,b=$(\"output\").value;\n  $(\"before\").textContent=new TextEncoder().encode(a).length;\n  $(\"after\").textContent=new TextEncoder().encode(b).length;\n  $(\"change\").textContent=a.length?(((b.length-a.length)/a.length)*100).toFixed(1)+\"%\":\"N/A\";\n}\n$(\"run\").addEventListener(\"click\",()=>{\n  const s=$(\"source\").value;if(!s.trim()){status(\"Paste a script first.\",true);return;}\n  if(s.length>500000){status(\"Input limit is 500,000 characters.\",true);return;}\n  try{$(\"output\").value=transform(s,options());stats();status(\"Done. Test output in a real Luau environment.\");}\n  catch(e){status(\"Failed: \"+e.message,true);}\n});\n$(\"apply\").addEventListener(\"click\",()=>{\n  const p=presets[$(\"profile\").value];if(!p){status(\"Choose a preset first.\",true);return;}\n  fields.forEach(f=>f.checked=!!p[f.dataset.opt]);status(\"Preset applied. Now click OBFUSCATE NOW.\");\n});\nfields.forEach(f=>f.addEventListener(\"change\",()=>{$(\"profile\").value=\"custom\";}));\n$(\"example\").addEventListener(\"click\",()=>{$(\"source\").value='-- example only\\nlocal greeting = \"Hello, world!\"\\nlocal count = 3\\nprint(greeting, count)\\n';stats();status(\"Example loaded.\");});\n$(\"clear\").addEventListener(\"click\",()=>{$(\"source\").value=\"\";$(\"output\").value=\"\";stats();status(\"Cleared.\");});\n$(\"file\").addEventListener(\"change\",async e=>{const f=e.target.files[0];if(!f)return;if(f.size>500000){status(\"File is too large.\",true);return;} $(\"source\").value=await f.text();stats();status(\"File loaded.\");e.target.value=\"\";});\n$(\"copy\").addEventListener(\"click\",async()=>{if(!$(\"output\").value){status(\"Nothing to copy.\",true);return;}try{await navigator.clipboard.writeText($(\"output\").value);status(\"Copied.\");}catch{$(\"output\").select();status(\"Clipboard unavailable; output selected.\",true);}});\n$(\"download\").addEventListener(\"click\",()=>{if(!$(\"output\").value){status(\"Generate output first.\",true);return;}const a=document.createElement(\"a\");a.href=URL.createObjectURL(new Blob([$(\"output\").value],{type:\"text/plain\"}));a.download=\"obfuscated.luau\";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});\ndocument.querySelectorAll(\".nav\").forEach(btn=>btn.addEventListener(\"click\",()=>{document.querySelectorAll(\".nav\").forEach(x=>x.classList.toggle(\"active\",x===btn));document.querySelectorAll(\".page\").forEach(x=>x.classList.toggle(\"hidden\",x.id!==\"tab-\"+btn.dataset.tab));}));\nstats();\n"};const files={...original};let current='index.html';const tabs=document.getElementById('tabs'),editor=document.getElementById('editor');function drawTabs(){tabs.innerHTML='';Object.keys(files).forEach(name=>{const b=document.createElement('button');b.textContent=name;b.className=name===current?'active':'';b.onclick=()=>{files[current]=editor.value;current=name;drawTabs();editor.value=files[current];document.getElementById('fileCaption').firstChild.textContent=current+' ';};tabs.appendChild(b)})}function save(){files[current]=editor.value}function refresh(){save();let h=files['index.html'];h=h.replace(/<link rel=["']stylesheet["'] href=["']style\.css["']\s*\/?\s*>/i,'<style>'+files['style.css']+'</style>');h=h.replace(/<script src=["']app\.js["']><\/script>/i,'<script>'+files['app.js'].replace(/<\/script/gi,'<\/script')+'<\/script>');document.getElementById('preview').srcdoc=h}editor.addEventListener('input',()=>{files[current]=editor.value});document.getElementById('refresh').onclick=refresh;document.getElementById('reset').onclick=()=>{Object.assign(files,original);editor.value=files[current];refresh()};drawTabs();editor.value=files[current];refresh();
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simple Obfuscator 2 — Code & Preview</title>
+<style>
+:root{color-scheme:dark;--bg:#111;--panel:#191919;--panel2:#222;--line:#383838;--text:#eee;--muted:#aaa;--accent:#b7ff52}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#171717;border-bottom:1px solid var(--line);padding:12px 14px}
+h1{font-size:16px;margin:0 0 4px;letter-spacing:.02em}
+.sub{font-size:12px;color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{background:#2a2a2a;color:var(--text);border:1px solid #555;border-radius:7px;padding:9px 12px;font:inherit;cursor:pointer}
+button.primary{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
+button:active{transform:translateY(1px)}
+main{max-width:1100px;margin:0 auto;padding:12px;display:grid;gap:12px}
+.pane{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);min-width:0}
+.panehead{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#202020;border-bottom:1px solid var(--line);padding:10px 12px;font-weight:700}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;padding:8px;background:#151515;border-bottom:1px solid var(--line)}
+.tab{padding:7px 9px;font-size:12px}
+.tab.active{background:#3a3a3a;border-color:#888}
+#editor{display:block;width:100%;height:44vh;min-height:260px;resize:vertical;border:0;outline:0;padding:13px;background:#101010;color:#e7e7e7;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}
+.preview-wrap{background:#fff;color:#111;min-height:380px}
+iframe{display:block;width:100%;height:55vh;min-height:380px;border:0;background:white}
+.status{padding:8px 12px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+.note{color:var(--muted);font-size:12px;margin:0;padding:0 2px}
+@media(min-width:850px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.editor-pane{grid-column:1}.preview-pane{grid-column:2;grid-row:1 / span 2;position:sticky;top:126px}#editor{height:68vh}iframe{height:72vh}}
+@media(max-width:849px){main{grid-template-columns:1fr}.preview-pane{grid-row:auto}#editor{height:42vh;min-height:240px}iframe{height:55vh;min-height:350px}header{position:relative}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Simple Obfuscator 2 — Code / Preview</h1>
+  <div class="sub">Mobile-friendly local workspace · edit a file, then tap Refresh preview</div>
+  <div class="toolbar">
+    <button class="primary" id="refresh">Refresh preview</button>
+    <button id="download">Download current file</button>
+    <button id="reset">Reset files</button>
+  </div>
+</header>
+<main>
+  <section class="pane editor-pane">
+    <div class="panehead"><span>Code editor</span><span id="filename">index.html</span></div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-file="index.html">index.html</button>
+      <button class="tab" data-file="style.css">style.css</button>
+      <button class="tab" data-file="app.js">app.js</button>
+    </div>
+    <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code editor"></textarea>
+    <div class="status" id="editstatus">Ready · edits stay in this workspace until you download them.</div>
+  </section>
+  <section class="pane preview-pane">
+    <div class="panehead"><span>Live website preview</span><span>Sandboxed</span></div>
+    <div class="preview-wrap"><iframe id="preview" title="Live website preview" sandbox="allow-scripts"></iframe></div>
+    <div class="status">Preview runs locally in this page. It does not publish changes to GitHub Pages.</div>
+  </section>
+  <p class="note">*Download each edited source file separately, then upload the files to your repository to publish.</p>
+</main>
+<script>
+const originals = {
+"index.html": `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simple Obfuscator 2 Community Edition</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">SIMPLE OBFUSCATOR 2 <span>COMMUNITY EDITION v2</span></div>
+    <p>Browser-only Luau source transformer · community build</p>
+  </header>
+  <main class="layout">
+    <aside class="sidebar">
+      <h2>COMMUNITY TOOLS</h2>
+      <p>Prometheus-inspired concept</p>
+      <label for="preset">Preset</label>
+      <select id="preset">
+        <option value="default">Default</option><option value="strings">String encoding</option><option value="compact">Compact output</option>
+      </select>
+      <label><input type="checkbox" id="encode" checked> Encode safe strings</label>
+      <label><input type="checkbox" id="comments" checked> Remove comments</label>
+      <label><input type="checkbox" id="compact"> Compact whitespace</label>
+      <label><input type="checkbox" id="banner" checked> Add banner</label>
+      <button id="run">OBFUSCATE SOURCE</button>
+      <p class="small">Local demo. Always keep a backup of your original script.</p>
+    </aside>
+    <section class="work">
+      <div class="columns">
+        <div><label for="source">INPUT SOURCE</label><textarea id="source" spellcheck="false">-- Example Luau
+local greeting = "Hello, world!"
+print(greeting)</textarea></div>
+        <div><label for="output">OUTPUT SOURCE</label><textarea id="output" spellcheck="false" readonly placeholder="Your transformed source appears here..."></textarea></div>
+      </div>
+      <div class="bottom"><span id="status">Ready.</span><button id="copy">COPY OUTPUT</button></div>
+      <p class="small">This is a lightweight demonstration, not a full Luau parser. Test transformed code carefully.</p>
+    </section>
+  </main>
+  <script src="app.js"><\/script>
+</body>
+</html>`,
+"style.css": `*{box-sizing:border-box}
+:root{font-family:Arial,Helvetica,sans-serif;color:#eee;background:#151515}
+body{margin:0;font-size:14px}
+.site-header{padding:16px;background:#242424;border-bottom:3px dashed #777}
+.brand{font-weight:900;font-size:21px;color:#f7f7f7}
+.brand span{display:block;color:#b7ff52;font-size:12px;margin-top:5px}
+.site-header p,.small{color:#aaa;font-size:12px}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px;padding:12px}
+.sidebar,.work{border:1px solid #555;background:#202020;padding:12px;min-width:0}
+.sidebar h2{font-size:14px;margin-top:0}
+.sidebar label{display:block;margin:12px 0;color:#ddd}
+select,button,textarea{font:inherit}
+select{width:100%;padding:8px;background:#111;color:#eee;border:1px solid #777}
+button{background:#b7ff52;color:#111;border:2px outset #ddd;padding:10px;font-weight:900;cursor:pointer}
+#run{width:100%;margin-top:10px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.columns label{display:block;font-size:12px;font-weight:bold;margin-bottom:7px}
+textarea{width:100%;height:320px;resize:vertical;background:#101010;color:#eee;border:1px solid #666;padding:10px;font:13px/1.45 ui-monospace,monospace}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+#status{font-size:12px;color:#b7ff52}
+@media(max-width:650px){.layout{grid-template-columns:1fr}.columns{grid-template-columns:1fr}.columns textarea{height:220px}.brand{font-size:18px}}
+`,
+"app.js": `const byId = (id) => document.getElementById(id);
+function transform(source) {
+  let result = source;
+  if (byId("comments").checked) {
+    // Simple demo only: strips basic single-line comments, not strings containing --.
+    result = result.split("\\n").map(line => line.trimStart().startsWith("--") ? "" : line).join("\\n");
+  }
+  if (byId("encode").checked) {
+    // Demo replacement for ordinary double-quoted ASCII strings.
+    result = result.replace(/"([^"\\\\\\n]*)"/g, (_, text) =>
+      "string.char(" + Array.from(text).map(c => c.charCodeAt(0)).join(",") + ")");
+  }
+  if (byId("compact").checked) {
+    result = result.split("\\n").map(line => line.trim()).filter(Boolean).join("\\n");
+  }
+  if (byId("banner").checked && result.trim()) {
+    result = "-- Simple Obfuscator 2 Community Edition\\n" + result;
+  }
+  return result;
+}
+byId("run").addEventListener("click", () => {
+  try {
+    byId("output").value = transform(byId("source").value);
+    byId("status").textContent = "Done · review and test the output.";
+  } catch (error) {
+    byId("status").textContent = "Error: " + error.message;
+  }
+});
+byId("preset").addEventListener("change", event => {
+  const preset = event.target.value;
+  byId("encode").checked = preset === "default" || preset === "strings";
+  byId("comments").checked = true;
+  byId("compact").checked = preset === "compact";
+});
+byId("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(byId("output").value);
+    byId("status").textContent = "Output copied.";
+  } catch {
+    byId("output").focus(); byId("output").select();
+    byId("status").textContent = "Select the output and copy it manually.";
+  }
+});`
+};
+let files = {...originals};
+let current = "index.html";
+const editor = document.getElementById("editor");
+function loadFile(name) {
+  current = name; editor.value = files[name];
+  document.getElementById("filename").textContent = name;
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.file === name));
+  document.getElementById("editstatus").textContent = "Editing " + name + " · changes are saved in this workspace.";
+}
+function saveCurrent() { files[current] = editor.value; }
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => { saveCurrent(); loadFile(b.dataset.file); }));
+editor.addEventListener("input", () => { files[current] = editor.value; document.getElementById("editstatus").textContent = "Unsaved local edits in " + current; });
+function refreshPreview() {
+  saveCurrent();
+  const html = files["index.html"].replace(/<link[^>]*href=["']style\.css["'][^>]*>/i, `<style>${files["style.css"]}</style>`)
+    .replace(/<script[^>]*src=["']app\.js["'][^>]*><\/script>/i, `<script>${files["app.js"].replace(/<\/script/gi, "<\\/script")}<\/script>`);
+  document.getElementById("preview").srcdoc = html;
+  document.getElementById("editstatus").textContent = "Preview refreshed · " + new Date().toLocaleTimeString();
+}
+document.getElementById("refresh").addEventListener("click", refreshPreview);
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("Reset all three files to the original workspace examples?")) return;
+  files = {...originals}; loadFile(current); refreshPreview();
+});
+document.getElementById("download").addEventListener("click", () => {
+  saveCurrent();
+  const blob = new Blob([files[current]], {type:"text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = current; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  document.getElementById("editstatus").textContent = "Downloaded " + current + ". Repeat for the other files.";
+});
+loadFile("index.html"); refreshPreview();
+</script>
+</body>
+</html>
