@@ -2,205 +2,91 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Simple Obfuscator 2 — Code & Preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Obfuscator 2 — File Preview</title>
 <style>
-:root{color-scheme:dark;--bg:#111;--panel:#191919;--panel2:#222;--line:#383838;--text:#eee;--muted:#aaa;--accent:#b7ff52}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;background:#171717;border-bottom:1px solid var(--line);padding:12px 14px}
-h1{font-size:16px;margin:0 0 4px;letter-spacing:.02em}
-.sub{font-size:12px;color:var(--muted)}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-button{background:#2a2a2a;color:var(--text);border:1px solid #555;border-radius:7px;padding:9px 12px;font:inherit;cursor:pointer}
-button.primary{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
-button:active{transform:translateY(1px)}
-main{max-width:1100px;margin:0 auto;padding:12px;display:grid;gap:12px}
-.pane{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);min-width:0}
-.panehead{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#202020;border-bottom:1px solid var(--line);padding:10px 12px;font-weight:700}
-.tabs{display:flex;gap:5px;flex-wrap:wrap;padding:8px;background:#151515;border-bottom:1px solid var(--line)}
-.tab{padding:7px 9px;font-size:12px}
-.tab.active{background:#3a3a3a;border-color:#888}
-#editor{display:block;width:100%;height:44vh;min-height:260px;resize:vertical;border:0;outline:0;padding:13px;background:#101010;color:#e7e7e7;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}
-.preview-wrap{background:#fff;color:#111;min-height:380px}
-iframe{display:block;width:100%;height:55vh;min-height:380px;border:0;background:white}
-.status{padding:8px 12px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
-.note{color:var(--muted);font-size:12px;margin:0;padding:0 2px}
-@media(min-width:850px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.editor-pane{grid-column:1}.preview-pane{grid-column:2;grid-row:1 / span 2;position:sticky;top:126px}#editor{height:68vh}iframe{height:72vh}}
-@media(max-width:849px){main{grid-template-columns:1fr}.preview-pane{grid-row:auto}#editor{height:42vh;min-height:240px}iframe{height:55vh;min-height:350px}header{position:relative}}
+*{box-sizing:border-box}body{margin:0;background:#111;color:#eee;font:14px/1.45 system-ui,Arial,sans-serif}
+header{padding:12px;background:#1b1b1b;border-bottom:1px solid #444;position:sticky;top:0;z-index:2}
+h1{font-size:16px;margin:0 0 4px}.muted{font-size:12px;color:#aaa}
+.toolbar,.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+button{padding:8px 10px;background:#292929;color:#eee;border:1px solid #666;border-radius:4px;font:inherit}
+button.active{background:#b8ff52;color:#111}
+main{padding:10px;display:grid;gap:10px;max-width:1400px;margin:auto}
+.panel{border:1px solid #444;border-radius:5px;overflow:hidden;min-width:0}
+.heading{padding:8px 10px;background:#222;font-weight:bold;font-size:12px}
+.editor{width:100%;height:48vh;min-height:260px;display:block;resize:vertical;background:#101010;color:#eee;border:0;padding:10px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre;tab-size:2}
+.preview{width:100%;height:65vh;min-height:380px;border:0;display:block;background:#fff}
+.status{padding:8px 10px;color:#aaa;font-size:12px;border-top:1px solid #444}
+@media(min-width:850px){main{grid-template-columns:1fr 1fr}.preview-panel{grid-column:2;grid-row:1 / span 2;position:sticky;top:125px}.editor{height:68vh}.preview{height:72vh}}
+@media(max-width:849px){main{grid-template-columns:1fr}.preview{height:58vh;min-height:350px}header{position:relative}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Simple Obfuscator 2 — Code / Preview</h1>
-  <div class="sub">Mobile-friendly local workspace · edit a file, then tap Refresh preview</div>
-  <div class="toolbar">
-    <button class="primary" id="refresh">Refresh preview</button>
-    <button id="download">Download current file</button>
-    <button id="reset">Reset files</button>
-  </div>
+<h1>Simple Obfuscator 2 — Code / Preview</h1>
+<div class="muted">Local file workspace · edit files and refresh the website preview</div>
+<div class="toolbar">
+<button class="active" id="refresh">Refresh preview</button>
+<button id="download">Download selected file</button>
+<button id="reset">Reset files</button>
+</div>
 </header>
 <main>
-  <section class="pane editor-pane">
-    <div class="panehead"><span>Code editor</span><span id="filename">index.html</span></div>
-    <div class="tabs" role="tablist">
-      <button class="tab active" data-file="index.html">index.html</button>
-      <button class="tab" data-file="style.css">style.css</button>
-      <button class="tab" data-file="app.js">app.js</button>
-    </div>
-    <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code editor"></textarea>
-    <div class="status" id="editstatus">Ready · edits stay in this workspace until you download them.</div>
-  </section>
-  <section class="pane preview-pane">
-    <div class="panehead"><span>Live website preview</span><span>Sandboxed</span></div>
-    <div class="preview-wrap"><iframe id="preview" title="Live website preview" sandbox="allow-scripts"></iframe></div>
-    <div class="status">Preview runs locally in this page. It does not publish changes to GitHub Pages.</div>
-  </section>
-  <p class="note">*Download each edited source file separately, then upload the files to your repository to publish.</p>
+<section class="panel">
+<div class="heading">SOURCE FILES</div>
+<div class="tabs">
+<button class="active" data-file="index.html">index.html</button>
+<button data-file="style.css">style.css</button>
+<button data-file="app.js">app.js</button>
+</div>
+<textarea id="editor" class="editor" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+<div class="status" id="status">Ready.</div>
+</section>
+<section class="panel preview-panel">
+<div class="heading">LIVE WEBSITE PREVIEW</div>
+<iframe class="preview" id="preview" title="Website preview" sandbox="allow-scripts"></iframe>
+<div class="status">Preview runs locally in this workspace; it does not publish changes to GitHub Pages.</div>
+</section>
 </main>
 <script>
-const originals = {
-"index.html": `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Simple Obfuscator 2 Community Edition</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header class="site-header">
-    <div class="brand">SIMPLE OBFUSCATOR 2 <span>COMMUNITY EDITION v2</span></div>
-    <p>Browser-only Luau source transformer · community build</p>
-  </header>
-  <main class="layout">
-    <aside class="sidebar">
-      <h2>COMMUNITY TOOLS</h2>
-      <p>Prometheus-inspired concept</p>
-      <label for="preset">Preset</label>
-      <select id="preset">
-        <option value="default">Default</option><option value="strings">String encoding</option><option value="compact">Compact output</option>
-      </select>
-      <label><input type="checkbox" id="encode" checked> Encode safe strings</label>
-      <label><input type="checkbox" id="comments" checked> Remove comments</label>
-      <label><input type="checkbox" id="compact"> Compact whitespace</label>
-      <label><input type="checkbox" id="banner" checked> Add banner</label>
-      <button id="run">OBFUSCATE SOURCE</button>
-      <p class="small">Local demo. Always keep a backup of your original script.</p>
-    </aside>
-    <section class="work">
-      <div class="columns">
-        <div><label for="source">INPUT SOURCE</label><textarea id="source" spellcheck="false">-- Example Luau
-local greeting = "Hello, world!"
-print(greeting)</textarea></div>
-        <div><label for="output">OUTPUT SOURCE</label><textarea id="output" spellcheck="false" readonly placeholder="Your transformed source appears here..."></textarea></div>
-      </div>
-      <div class="bottom"><span id="status">Ready.</span><button id="copy">COPY OUTPUT</button></div>
-      <p class="small">This is a lightweight demonstration, not a full Luau parser. Test transformed code carefully.</p>
-    </section>
-  </main>
-  <script src="app.js"><\/script>
-</body>
-</html>`,
-"style.css": `*{box-sizing:border-box}
-:root{font-family:Arial,Helvetica,sans-serif;color:#eee;background:#151515}
-body{margin:0;font-size:14px}
-.site-header{padding:16px;background:#242424;border-bottom:3px dashed #777}
-.brand{font-weight:900;font-size:21px;color:#f7f7f7}
-.brand span{display:block;color:#b7ff52;font-size:12px;margin-top:5px}
-.site-header p,.small{color:#aaa;font-size:12px}
-.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px;padding:12px}
-.sidebar,.work{border:1px solid #555;background:#202020;padding:12px;min-width:0}
-.sidebar h2{font-size:14px;margin-top:0}
-.sidebar label{display:block;margin:12px 0;color:#ddd}
-select,button,textarea{font:inherit}
-select{width:100%;padding:8px;background:#111;color:#eee;border:1px solid #777}
-button{background:#b7ff52;color:#111;border:2px outset #ddd;padding:10px;font-weight:900;cursor:pointer}
-#run{width:100%;margin-top:10px}
-.columns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.columns label{display:block;font-size:12px;font-weight:bold;margin-bottom:7px}
-textarea{width:100%;height:320px;resize:vertical;background:#101010;color:#eee;border:1px solid #666;padding:10px;font:13px/1.45 ui-monospace,monospace}
-.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
-#status{font-size:12px;color:#b7ff52}
-@media(max-width:650px){.layout{grid-template-columns:1fr}.columns{grid-template-columns:1fr}.columns textarea{height:220px}.brand{font-size:18px}}
-`,
-"app.js": `const byId = (id) => document.getElementById(id);
-function transform(source) {
-  let result = source;
-  if (byId("comments").checked) {
-    // Simple demo only: strips basic single-line comments, not strings containing --.
-    result = result.split("\\n").map(line => line.trimStart().startsWith("--") ? "" : line).join("\\n");
-  }
-  if (byId("encode").checked) {
-    // Demo replacement for ordinary double-quoted ASCII strings.
-    result = result.replace(/"([^"\\\\\\n]*)"/g, (_, text) =>
-      "string.char(" + Array.from(text).map(c => c.charCodeAt(0)).join(",") + ")");
-  }
-  if (byId("compact").checked) {
-    result = result.split("\\n").map(line => line.trim()).filter(Boolean).join("\\n");
-  }
-  if (byId("banner").checked && result.trim()) {
-    result = "-- Simple Obfuscator 2 Community Edition\\n" + result;
-  }
-  return result;
-}
-byId("run").addEventListener("click", () => {
-  try {
-    byId("output").value = transform(byId("source").value);
-    byId("status").textContent = "Done · review and test the output.";
-  } catch (error) {
-    byId("status").textContent = "Error: " + error.message;
-  }
-});
-byId("preset").addEventListener("change", event => {
-  const preset = event.target.value;
-  byId("encode").checked = preset === "default" || preset === "strings";
-  byId("comments").checked = true;
-  byId("compact").checked = preset === "compact";
-});
-byId("copy").addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(byId("output").value);
-    byId("status").textContent = "Output copied.";
-  } catch {
-    byId("output").focus(); byId("output").select();
-    byId("status").textContent = "Select the output and copy it manually.";
-  }
-});`
-};
-let files = {...originals};
+const original = {"index.html": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n  <title>Simple Obfuscator 2 — Community Edition</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <header>\n    <div class=\"logo\">SIMPLE OBFUSCATOR 2 <small>COMMUNITY EDITION</small></div>\n    <p>Luau source transformer · automatic mode · browser only</p>\n  </header>\n  <main>\n    <aside>\n      <h2>OBFUSCATOR</h2>\n      <p class=\"notice\">AUTO MODE: ALL SAFE PASSES RUN AUTOMATICALLY</p>\n      <p>Prometheus / Luarmor-inspired community concept. Not affiliated with either project.</p>\n      <button id=\"obfuscate\">OBFUSCATE</button>\n      <button id=\"example\" class=\"secondary\">LOAD EXAMPLE</button>\n      <button id=\"clear\" class=\"secondary\">CLEAR</button>\n      <p class=\"tiny\">Keep your original script. Test output in a safe environment before use.</p>\n    </aside>\n    <section class=\"work\">\n      <div class=\"pane\">\n        <label for=\"source\">INPUT LUAU SOURCE</label>\n        <textarea id=\"source\" spellcheck=\"false\" autocapitalize=\"off\" autocomplete=\"off\" autocorrect=\"off\" placeholder=\"Paste your Luau source here...\"></textarea>\n      </div>\n      <div class=\"pane\">\n        <label for=\"output\">OBFUSCATED OUTPUT</label>\n        <textarea id=\"output\" spellcheck=\"false\" readonly placeholder=\"Your transformed source appears here...\"></textarea>\n      </div>\n      <div class=\"actions\">\n        <span id=\"status\">Ready.</span>\n        <button id=\"copy\" class=\"secondary\">COPY OUTPUT</button>\n        <button id=\"download\" class=\"secondary\">DOWNLOAD .LUAU</button>\n      </div>\n      <p class=\"tiny\">Automatic passes: token-aware comment removal, safe ASCII string encoding, whitespace compaction, and randomized string-expression formatting. This is not a full Luau parser, virtualizer, or commercial protection engine.</p>\n    </section>\n  </main>\n  <script src=\"app.js\"></script>\n</body>\n</html>", "style.css": "*{box-sizing:border-box}\n:root{font-family:Arial,Helvetica,sans-serif;color:#eee;background:#141414}\nbody{margin:0;font-size:14px}\nheader{padding:15px;background:#222;border-bottom:3px dashed #777}\n.logo{font-size:21px;font-weight:900;letter-spacing:.3px}\n.logo small{display:block;font-size:11px;color:#b8ff52;margin-top:4px}\nheader p,.tiny{font-size:12px;color:#aaa}\nmain{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;padding:12px;max-width:1250px;margin:auto}\naside,.work{background:#202020;border:1px solid #555;padding:12px;min-width:0}\naside h2{font-size:14px;margin:0 0 12px}\naside p{font-size:12px;color:#c5c5c5;line-height:1.5}\n.notice{padding:8px;background:#111;border:1px dashed #999;color:#b8ff52!important}\nbutton{border:2px outset #ddd;background:#b8ff52;color:#111;padding:10px 12px;font-weight:900;font-size:12px;cursor:pointer}\nbutton:active{transform:translateY(1px)}\naside button{width:100%;margin:5px 0}\nbutton.secondary{background:#333;color:#eee;border:1px solid #777}\n.work{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}\n.pane{min-width:0}\nlabel{display:block;font-weight:900;font-size:12px;margin:0 0 7px}\ntextarea{display:block;width:100%;height:58vh;min-height:280px;resize:vertical;background:#101010;color:#eee;border:1px solid #666;padding:10px;font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}\n.actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}\n#status{font-size:12px;color:#b8ff52;flex:1}\n.work>.tiny{grid-column:1/-1;margin:0}\n@media(max-width:700px){main{grid-template-columns:1fr}.work{grid-template-columns:1fr}.pane textarea{height:32vh;min-height:210px}.actions{grid-column:1}.work>.tiny{grid-column:1}.logo{font-size:18px}}\n", "app.js": "(() => {\n  const $ = id => document.getElementById(id);\n  const source = $(\"source\"), output = $(\"output\"), status = $(\"status\");\n  const example = `-- Example Luau\nlocal greeting = \"Hello, world!\"\nlocal count = 3\nprint(greeting, count)\n`;\n  $(\"example\").addEventListener(\"click\", () => { source.value = example; status.textContent = \"Example loaded.\"; });\n  $(\"clear\").addEventListener(\"click\", () => { source.value = \"\"; output.value = \"\"; status.textContent = \"Cleared.\"; });\n\n  // Tokenizer tracks strings and comments so comment markers inside strings stay intact.\n  function tokenize(code) {\n    const tokens = [];\n    let i = 0;\n    while (i < code.length) {\n      const c = code[i], n = code[i + 1];\n      if (/\\s/.test(c)) { i++; continue; }\n      if (c === \"-\" && n === \"-\") {\n        // Luau long comments: --[=[ ... ]=]\n        let j = i + 2, eq = \"\";\n        if (code[j] === \"[\") {\n          j++;\n          while (code[j] === \"=\") { eq += \"=\"; j++; }\n          if (code[j] === \"[\") {\n            const close = \"]\" + eq + \"]\";\n            const end = code.indexOf(close, j + 1);\n            i = end < 0 ? code.length : end + close.length;\n            continue;\n          }\n        }\n        const end = code.indexOf(\"\\n\", i);\n        i = end < 0 ? code.length : end + 1;\n        continue;\n      }\n      if (c === \"'\" || c === '\"') {\n        const quote = c; let j = i + 1, escaped = false;\n        while (j < code.length) {\n          const ch = code[j++];\n          if (escaped) { escaped = false; continue; }\n          if (ch === \"\\\\\") { escaped = true; continue; }\n          if (ch === quote) break;\n        }\n        tokens.push({type:\"string\", value:code.slice(i,j)}); i = j; continue;\n      }\n      if (c === \"[\" ) {\n        let j = i + 1, eq = \"\";\n        while (code[j] === \"=\") { eq += \"=\"; j++; }\n        if (code[j] === \"[\") {\n          const close = \"]\" + eq + \"]\";\n          const end = code.indexOf(close, j + 1);\n          if (end >= 0) {\n            tokens.push({type:\"string\", value:code.slice(i,end+close.length)});\n            i = end + close.length; continue;\n          }\n        }\n      }\n      const id = code.slice(i).match(/^[A-Za-z_][A-Za-z0-9_]*/);\n      if (id) { tokens.push({type:\"word\",value:id[0]}); i += id[0].length; continue; }\n      const num = code.slice(i).match(/^(?:0[xX][\\da-fA-F]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)/);\n      if (num) { tokens.push({type:\"number\",value:num[0]}); i += num[0].length; continue; }\n      const op = [\"...\",\"..\",\"==\",\"~=\",\"<=\",\">=\",\"::\",\"//\"].find(x => code.startsWith(x,i));\n      if (op) { tokens.push({type:\"symbol\",value:op}); i += op.length; continue; }\n      tokens.push({type:\"symbol\",value:c}); i++;\n    }\n    return tokens;\n  }\n  function decodeSimpleString(raw) {\n    if (raw.length < 2 || raw[0] !== '\"' || raw[raw.length-1] !== '\"') return null;\n    const body = raw.slice(1,-1);\n    if (/[^\\x20-\\x7E]/.test(body)) return null;\n    let out = \"\";\n    for (let i=0;i<body.length;i++) {\n      if (body[i] === \"\\\\\") {\n        const next = body[++i];\n        if (next === undefined) return null;\n        const escapes = {n:\"\\n\",r:\"\\r\",t:\"\\t\",'\"':'\"',\"'\":\"'\",\"\\\\\":\"\\\\\"};\n        if (!(next in escapes)) return null;\n        out += escapes[next];\n      } else out += body[i];\n    }\n    if ([...out].some(ch => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) > 126)) return null;\n    return out;\n  }\n  function encodeString(value, index) {\n    const nums = [...value].map(ch => ch.charCodeAt(0));\n    if (!nums.length) return '\"\"';\n    // Deterministic per-output variation: shuffle the expression shape, not the string bytes.\n    const mode = index % 3;\n    if (mode === 0) return \"string.char(\" + nums.join(\",\") + \")\";\n    if (mode === 1) return \"string.char(\" + nums.map(n => \"(\" + n + \")\").join(\",\") + \")\";\n    return \"table.concat({\" + nums.map(n => \"string.char(\" + n + \")\").join(\",\") + \"})\";\n  }\n  function needsSpace(a,b) {\n    if (!a || !b) return false;\n    const wordLike = t => t.type === \"word\" || t.type === \"number\";\n    if (wordLike(a) && wordLike(b)) return true;\n    if (a.value === \"-\" && b.value === \"-\") return true;\n    if ((a.value === \".\" && b.value === \".\") || (a.value === \":\" && b.value === \":\")) return true;\n    return false;\n  }\n  function makeSizePadding(currentOutput, originalLength) {\n    // Size padding is intentionally inert: comments do not execute and preserve runtime behavior.\n    // This only increases file size; it is not a security boundary and can be stripped easily.\n    const target = Math.max(1024, Math.min(100000, originalLength * 10));\n    if (currentOutput.length >= target) return currentOutput;\n    const seed = (originalLength * 9301 + 49297) % 233280;\n    let state = seed || 1;\n    const alphabet = \"abcdef0123456789\";\n    let padding = \"\\n--[[ SIMPLE OBFUSCATOR 2 COMMUNITY PADDING START\\n\";\n    while (currentOutput.length + padding.length < target - 50) {\n      let chunk = \"\";\n      for (let j = 0; j < 64; j++) {\n        state = (state * 9301 + 49297) % 233280;\n        chunk += alphabet[state % alphabet.length];\n      }\n      padding += \"-- \" + chunk + \"\\n\";\n    }\n    padding += \"--[[ SIMPLE OBFUSCATOR 2 COMMUNITY PADDING END ]]\";\n    return currentOutput + padding;\n  }\n  function transform(code) {\n    const tokens = tokenize(code);\n    let stringIndex = 0;\n    for (const t of tokens) {\n      if (t.type !== \"string\") continue;\n      const decoded = decodeSimpleString(t.value);\n      if (decoded !== null) {\n        t.value = encodeString(decoded, stringIndex++);\n        t.type = \"expression\";\n      }\n    }\n    let result = \"\";\n    for (let i=0;i<tokens.length;i++) {\n      const t = tokens[i], prev = tokens[i-1];\n      if (needsSpace(prev,t)) result += \" \";\n      result += t.value;\n    }\n    result = result.trim();\n    return makeSizePadding(result, code.length);\n  }\n  $(\"obfuscate\").addEventListener(\"click\", () => {\n    try {\n      if (!source.value.trim()) { status.textContent = \"Paste source code first.\"; return; }\n      output.value = transform(source.value);\n      status.textContent = \"Finished · \" + source.value.length + \" input chars → \" + output.value.length + \" output chars.\";\n    } catch (e) { status.textContent = \"Could not transform source: \" + e.message; }\n  });\n  $(\"copy\").addEventListener(\"click\", async () => {\n    if (!output.value) { status.textContent = \"Nothing to copy yet.\"; return; }\n    try { await navigator.clipboard.writeText(output.value); status.textContent = \"Output copied.\"; }\n    catch { output.focus(); output.select(); status.textContent = \"Select the output and copy it manually.\"; }\n  });\n  $(\"download\").addEventListener(\"click\", () => {\n    if (!output.value) { status.textContent = \"Obfuscate source first.\"; return; }\n    const blob = new Blob([output.value], {type:\"text/plain;charset=utf-8\"});\n    const url = URL.createObjectURL(blob), a = document.createElement(\"a\");\n    a.href = url; a.download = \"obfuscated.luau\"; a.click();\n    setTimeout(() => URL.revokeObjectURL(url), 1000);\n    status.textContent = \"Downloaded obfuscated.luau\";\n  });\n})();"};
+let files = {...original};
 let current = "index.html";
 const editor = document.getElementById("editor");
-function loadFile(name) {
-  current = name; editor.value = files[name];
-  document.getElementById("filename").textContent = name;
-  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.file === name));
-  document.getElementById("editstatus").textContent = "Editing " + name + " · changes are saved in this workspace.";
+function saveCurrent(){ files[current] = editor.value; }
+function loadFile(name){
+  current = name;
+  editor.value = files[name];
+  document.querySelectorAll("[data-file]").forEach(b => b.classList.toggle("active", b.dataset.file === name));
+  document.getElementById("status").textContent = "Editing " + name;
 }
-function saveCurrent() { files[current] = editor.value; }
-document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => { saveCurrent(); loadFile(b.dataset.file); }));
-editor.addEventListener("input", () => { files[current] = editor.value; document.getElementById("editstatus").textContent = "Unsaved local edits in " + current; });
-function refreshPreview() {
+function refreshPreview(){
   saveCurrent();
-  const html = files["index.html"].replace(/<link[^>]*href=["']style\.css["'][^>]*>/i, `<style>${files["style.css"]}</style>`)
-    .replace(/<script[^>]*src=["']app\.js["'][^>]*><\/script>/i, `<script>${files["app.js"].replace(/<\/script/gi, "<\\/script")}<\/script>`);
-  document.getElementById("preview").srcdoc = html;
-  document.getElementById("editstatus").textContent = "Preview refreshed · " + new Date().toLocaleTimeString();
+  let page = files["index.html"];
+  const cssTag = /<link\b[^>]*href=["']style\.css["'][^>]*>/i;
+  if (cssTag.test(page)) page = page.replace(cssTag, "<style>" + files["style.css"] + "</style>");
+  else page = page.replace("</head>", "<style>" + files["style.css"] + "</style></head>");
+  const jsTag = /<script\b[^>]*src=["']app\.js["'][^>]*><\/script>/i;
+  const safeJS = files["app.js"].replace(/<\/script/gi, "<\\/script");
+  if (jsTag.test(page)) page = page.replace(jsTag, "<script>" + safeJS + "<\/script>");
+  else page = page.replace("</body>", "<script>" + safeJS + "<\/script></body>");
+  document.getElementById("preview").srcdoc = page;
+  document.getElementById("status").textContent = "Preview refreshed";
 }
+document.querySelectorAll("[data-file]").forEach(b => b.addEventListener("click", () => { saveCurrent(); loadFile(b.dataset.file); }));
+editor.addEventListener("input", saveCurrent);
 document.getElementById("refresh").addEventListener("click", refreshPreview);
 document.getElementById("reset").addEventListener("click", () => {
-  if (!confirm("Reset all three files to the original workspace examples?")) return;
-  files = {...originals}; loadFile(current); refreshPreview();
+  if (confirm("Reset all files to the packaged version?")) { files = {...original}; loadFile(current); refreshPreview(); }
 });
 document.getElementById("download").addEventListener("click", () => {
   saveCurrent();
-  const blob = new Blob([files[current]], {type:"text/plain;charset=utf-8"});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a"); a.href = url; a.download = current; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  document.getElementById("editstatus").textContent = "Downloaded " + current + ". Repeat for the other files.";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([files[current]], {type:"text/plain;charset=utf-8"}));
+  a.download = current; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
-loadFile("index.html"); refreshPreview();
+loadFile(current);
+refreshPreview();
 </script>
 </body>
 </html>
